@@ -404,6 +404,45 @@ input,select,textarea,button,summary,h2{scroll-margin-top:calc(var(--hdr,72px) +
   .switch input{top:-9px;left:-9px;width:calc(100% + 18px);height:calc(100% + 18px)}
 }
 
+/* ---------- First-run tutorial ---------- */
+.fold > summary{flex-wrap:wrap;row-gap:8px}
+.sum-right{display:flex;align-items:center;gap:12px;flex:none}
+.replay-btn{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;font-size:.78rem}
+.replay-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;color:var(--primary)}
+@media (max-width:520px){ #tourTopLabel{display:none} }
+
+.tour{position:fixed;inset:0;z-index:70;pointer-events:none}
+.tour-spot{position:fixed;display:none;border-radius:16px;pointer-events:none;box-shadow:0 0 0 3px var(--focus),0 0 0 9999px rgba(8,13,26,.6)}
+.tour-spot.anim{transition:left .3s ease,top .3s ease,width .3s ease,height .3s ease}
+.tour-card{
+  position:fixed;pointer-events:auto;width:392px;max-width:calc(100vw - 24px);max-height:calc(100vh - 24px);display:flex;flex-direction:column;overflow:hidden;
+  background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:18px;padding:18px 18px 14px;
+  box-shadow:0 18px 50px rgba(0,0,0,.4)
+}
+.tour-main{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding-right:2px}
+.tour-step{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;font-weight:800;color:var(--primary)}
+.tour-card h2{font-size:1.2rem;font-weight:800;letter-spacing:-.015em;margin:4px 0 8px}
+.tour-body{font-size:.9rem;line-height:1.5}
+.tour-body p{margin:0 0 8px;color:var(--muted)}
+.tour-body ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:7px}
+.tour-body li::marker{color:var(--primary)}
+.tour-tip{margin-top:10px;padding:9px 12px;border-radius:12px;background:var(--info-bg);color:var(--info);font-size:.84rem}
+.tour-extra{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tour-extra:empty{display:none}
+.tour-foot{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;flex-wrap:wrap}
+.tour-dots{display:flex;gap:6px}
+.tour-dots i{display:block;width:8px;height:8px;border-radius:999px;background:var(--line);transition:width .2s ease}
+.tour-dots i.done{background:color-mix(in srgb,var(--primary) 45%,var(--line))}
+.tour-dots i.on{background:var(--primary);width:22px}
+.tour-btns{display:flex;gap:8px;align-items:center}
+.tour-skip{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:.82rem;padding:8px 6px}
+.tour-skip:hover{color:var(--text)}
+.tour-btns .btn[disabled]{opacity:.45;cursor:default;transform:none}
+@media (max-width:980px){
+  .tour-card{left:12px;right:12px;width:auto;max-width:none;max-height:min(54vh,430px);top:auto;bottom:calc(12px + env(safe-area-inset-bottom))}
+}
+@media (prefers-reduced-motion:reduce){ .tour-spot.anim,.tour-dots i{transition:none} }
+
 /* ---------- App shell ---------- */
 html{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}
 body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
@@ -426,6 +465,10 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
   <div class="topchips">
     <span id="hdrBadge" class="badge setup">Setup needed</span>
     <span id="hdrHours" class="chip">— h / week</span>
+    <button type="button" id="tourTop" class="theme-btn" aria-label="Open the tutorial">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg>
+      <span id="tourTopLabel">Tutorial</span>
+    </button>
     <button type="button" id="installBtn" class="theme-btn" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
       <span>Install</span>
@@ -464,7 +507,7 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
     </details>
 
     <details class="card fold" id="foldSetup" open>
-      <summary><h2 id="setupH">Goal &amp; work setup</h2><span class="chev" aria-hidden="true"></span></summary>
+      <summary><h2 id="setupH">Goal &amp; work setup</h2><span class="sum-right"><button type="button" class="btn sm replay-btn" id="replayTour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Replay Tutorial</button><span class="chev" aria-hidden="true"></span></span></summary>
       <div class="fold-body">
       <p class="sub">Everything recalculates as you type.</p>
 
@@ -716,6 +759,26 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
   <span id="storageWarn" hidden> ⚠ Browser storage is unavailable, so changes won't persist after you close this page.</span>
 </footer>
 
+<div class="tour" id="tour" hidden>
+  <div class="tour-spot" id="tourSpot"></div>
+  <div class="tour-card" id="tourCard" role="dialog" aria-modal="false" aria-labelledby="tourTitle" aria-describedby="tourBody">
+    <div class="tour-main" id="tourMain">
+      <div class="tour-step" id="tourStepLabel"></div>
+      <h2 id="tourTitle"></h2>
+      <div class="tour-body" id="tourBody" aria-live="polite"></div>
+      <div class="tour-extra" id="tourExtra"></div>
+    </div>
+    <div class="tour-foot">
+      <div class="tour-dots" id="tourDots" aria-hidden="true"></div>
+      <div class="tour-btns">
+        <button type="button" class="tour-skip" id="tourSkip">Skip tutorial</button>
+        <button type="button" class="btn sm" id="tourBack">Back</button>
+        <button type="button" class="btn primary sm" id="tourNext">Next</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast">
   <span id="toastText"></span>
   <button type="button" class="undo" id="toastUndo">Undo</button>
@@ -913,7 +976,7 @@ function loadState(){
     const raw = localStorage.getItem(STORE_KEY);
     if(raw){ const s = sanitize(JSON.parse(raw)); if(s) return s; }
   }catch(e){ storageOK = false; }
-  return presets.student('USD');
+  return blankState('USD');
 }
 let state = loadState();
 let saveTimer = null;
@@ -1819,6 +1882,245 @@ window.addEventListener('resize', syncHdr);
 if(window.ResizeObserver) new ResizeObserver(syncHdr).observe($('.topbar'));
 
 /* ============================================================
+   First-run tutorial (5 steps, spotlight + card)
+   ============================================================ */
+const TOUR_KEY = 'shiftgoal.tutorialDone.v1';
+let tourMemDone = false;
+function tourSeen(){ try{ return localStorage.getItem(TOUR_KEY) === '1'; }catch(e){ return tourMemDone; } }
+function markTourDone(){ tourMemDone = true; try{ localStorage.setItem(TOUR_KEY, '1'); }catch(e){} }
+
+const TOUR_STEPS = [
+  { title:'Goal & work setup', target:'#foldSetup', view:'setup',
+    html:'<p>Welcome to ShiftGoal! Start by telling it about your goal and your job.</p><ul>' +
+      '<li><b>Goal title, target amount and saved so far:</b> what you are saving for, how much you need, and how much you already have.</li>' +
+      '<li><b>Target date:</b> when you need the money.</li>' +
+      '<li><b>Currency:</b> every amount in the app uses it.</li>' +
+      '<li><b>Hourly wage and tax %:</b> your pay before deductions and the share taken off. ShiftGoal works out your take-home pay per hour.</li>' +
+      '<li><b>Standard shift:</b> how long a normal shift is, so hours can also be shown as shifts.</li>' +
+      '<li><b>Max comfortable hours / week</b> (optional): you get a workload warning when the plan needs more than this.</li></ul>' +
+      '<div class="tour-tip">Everything recalculates as you type and is saved on this device. Go ahead and try typing a target amount.</div>' },
+  { title:'Expenses & net capacity', target:'#foldExp', view:'setup',
+    html:'<p>Your pay has to cover your bills before anything is left for the goal.</p><ul>' +
+      '<li><b>Add each recurring expense</b> with a name, an amount, and Weekly or Monthly. ShiftGoal converts them to the same period for you.</li>' +
+      '<li><b>Use the switch</b> on an expense to turn it on or off. Watch <i>Net available per hour</i> and <i>Required work hours / week</i> change. It is a quick way to test "what if I cancel this?".</li>' +
+      '<li><b>The blue box</b> under the list shows your active expenses per week and per month.</li></ul>' },
+  { title:'Required hours & shifts', target:'.kpis', view:'dash', sample:true,
+    html:'<p>These four cards are your plan at a glance.</p><ul>' +
+      '<li><b>Remaining to save:</b> your target minus everything saved so far.</li>' +
+      '<li><b>Net available per hour:</b> take-home pay per hour, minus the expenses that fall on each hour.</li>' +
+      '<li><b>Required work hours / week</b> and <b>Shifts / week</b>: how much you must work to reach the date, and how many standard shifts that is.</li>' +
+      '<li><b>Goal status:</b> On Track, Behind Schedule, At Risk / High Hours, Completed or Past Deadline. The coloured message above the cards explains it and suggests fixes.</li></ul>' +
+      '<div class="tour-tip">"How is this plan calculated?" below the cards shows the formulas.</div>' },
+  { title:'Logging shifts & cash', target:'#foldLog', view:'setup',
+    html:'<p>Record what actually happens so the plan stays accurate.</p><ul>' +
+      '<li><b>Log a shift:</b> pick the date and hours. Take-home pay is worked out for you (hours × wage after tax). You can edit the amount if part of it went to bills.</li>' +
+      '<li><b>Add / adjust cash:</b> record a deposit, or use Subtract for a withdrawal.</li>' +
+      '<li><b>The log</b> lists every entry, newest first. Use the bin icon to delete one. If you delete by mistake, press <b>Undo</b> in the message that appears.</li>' +
+      '<li>Remaining money and required hours update the moment you log something.</li></ul>' },
+  { title:'Charts & demo presets', target:'#trajCard|#hoursCard', view:'dash',
+    html:'<p>The charts show how you are doing over time.</p><ul>' +
+      '<li><b>Savings trajectory:</b> your actual savings, the straight-line path you need, and where your recent pace would land you.</li>' +
+      '<li><b>Weekly hours:</b> the hours you logged each week, against the hours the plan requires and your comfortable limit.</li></ul>',
+    alt:{ label:'Show Demo presets', backLabel:'Show the charts', target:'#foldPresets', view:'setup',
+      html:'<p>Want to see the app with data in it, or start over?</p><ul>' +
+        '<li><b>Demo presets</b> load a complete sample scenario with one click: Student Trip / Laptop, Emergency Fund, or Tight Deadline. An Undo message lets you go back.</li>' +
+        '<li><b>Clear / Reset</b> empties everything so you can start fresh. Undo works here too.</li>' +
+        '<li><b>Replay Tutorial</b> (next to "Goal & work setup", or Tutorial in the top bar) opens this guide again any time.</li></ul>' } }
+];
+
+let tourOpen = false, tourIdx = 0, tourAlt = false, tourRaf = 0, tourReturn = null, tourCardH = 0, tourGeom = '', tourAnimT = null;
+const mqNarrow = () => window.matchMedia('(max-width:980px)').matches;
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function isBlankPlan(){
+  return String(state.goal.target).trim() === '' && String(state.work.wage).trim() === '' && !state.entries.length && !state.expenses.length;
+}
+function tourTargets(){
+  const step = TOUR_STEPS[tourIdx];
+  const sel = (tourAlt && step.alt) ? step.alt.target : step.target;
+  return sel.split('|').map(x => $(x)).filter(Boolean);
+}
+function tourRect(){
+  let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
+  tourTargets().forEach(el => {
+    const q = el.getBoundingClientRect();
+    if(q.width <= 0 || q.height <= 0) return;
+    l = Math.min(l, q.left); t = Math.min(t, q.top); r = Math.max(r, q.right); b = Math.max(b, q.bottom);
+  });
+  return isFinite(l) ? {l, t, r, b} : null;
+}
+
+/* gently bring the highlighted area into view */
+function tourScroll(){
+  const els = tourTargets();
+  if(!els.length) return;
+  const el = els[0], narrow = mqNarrow();
+  const behavior = reducedMotion() ? 'auto' : 'smooth';
+  const ctrl = $('#controls');
+  if(!narrow && ctrl.contains(el)){
+    const d = el.getBoundingClientRect().top - ctrl.getBoundingClientRect().top - 4;
+    ctrl.scrollTo({top:Math.max(0, ctrl.scrollTop + d), behavior});
+  } else {
+    const hdr = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--hdr'), 10) || 64;
+    const off = hdr + (narrow ? 70 : 16);
+    window.scrollTo({top:Math.max(0, window.scrollY + el.getBoundingClientRect().top - off), behavior});
+  }
+}
+
+/* place the spotlight and the card; runs every frame while the tutorial is open */
+function tourLayout(force){
+  const spot = $('#tourSpot'), card = $('#tourCard');
+  const rect = tourRect();
+  const vw = document.documentElement.clientWidth, vh = window.innerHeight, narrow = mqNarrow();
+  let sp = null;
+  if(rect){
+    const pad = 8;
+    /* on phones the card is a sheet along the bottom: only frame the part of the target above it */
+    const floor = narrow ? Math.min(vh - pad, card.getBoundingClientRect().top - 10) : vh - pad;
+    const l = Math.max(pad, rect.l - pad), t = Math.max(pad, rect.t - pad);
+    const r = Math.min(vw - pad, rect.r + pad), b = Math.min(floor, rect.b + pad);
+    if(r - l > 4 && b - t > 4) sp = {l:Math.round(l), t:Math.round(t), w:Math.round(r - l), h:Math.round(b - t)};
+  }
+  let cd = null;
+  if(!narrow){
+    if(!tourCardH) tourCardH = card.offsetHeight;
+    const w = Math.min(392, vw - 24), h = Math.min(tourCardH, vh - 24);
+    let left = null, top = 12;
+    if(rect){
+      const cx = (rect.l + rect.r) / 2;
+      if(cx < vw / 2 && rect.r + 20 + w <= vw - 12) left = rect.r + 20;
+      else if(rect.l - 20 - w >= 12) left = rect.l - 20 - w;
+      else if(rect.r + 20 + w <= vw - 12) left = rect.r + 20;
+      top = Math.min(Math.max(rect.t, 12), vh - h - 12);
+    }
+    if(left === null){ left = (vw - w) / 2; top = Math.max(12, vh - h - 24); }
+    cd = {left:Math.round(left), top:Math.round(Math.max(12, top)), w:Math.round(w)};
+  }
+  const g = JSON.stringify([sp, cd, narrow]);
+  if(g === tourGeom && !force) return;
+  tourGeom = g;
+  if(sp){
+    spot.style.display = 'block';
+    spot.style.left = sp.l + 'px'; spot.style.top = sp.t + 'px';
+    spot.style.width = sp.w + 'px'; spot.style.height = sp.h + 'px';
+  } else spot.style.display = 'none';
+  if(cd){
+    card.style.left = cd.left + 'px'; card.style.top = cd.top + 'px'; card.style.width = cd.w + 'px';
+    card.style.right = 'auto'; card.style.bottom = 'auto';
+  } else {
+    card.style.left = ''; card.style.top = ''; card.style.width = ''; card.style.right = ''; card.style.bottom = '';
+  }
+}
+function tourTick(){
+  if(!tourOpen) return;
+  tourLayout(false);
+  tourRaf = requestAnimationFrame(tourTick);
+}
+
+function renderTourStep(){
+  const step = TOUR_STEPS[tourIdx];
+  const useAlt = !!(tourAlt && step.alt);
+  $('#tourStepLabel').textContent = 'Step ' + (tourIdx + 1) + ' of ' + TOUR_STEPS.length;
+  $('#tourTitle').textContent = step.title;
+  $('#tourBody').innerHTML = useAlt ? step.alt.html : step.html;
+  $('#tourMain').scrollTop = 0;
+
+  const extra = $('#tourExtra');
+  extra.innerHTML = '';
+  if(step.alt){
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'btn sm';
+    b.textContent = useAlt ? step.alt.backLabel : step.alt.label;
+    b.addEventListener('click', () => { tourAlt = !tourAlt; renderTourStep(); });
+    extra.appendChild(b);
+  }
+  if(step.sample && isBlankPlan()){
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'btn primary sm';
+    b.textContent = 'Fill with sample data';
+    b.addEventListener('click', () => {
+      const preset = $('[data-preset="student"]');
+      if(preset) preset.click();
+      hideToast();
+      renderTourStep();
+    });
+    extra.appendChild(b);
+  }
+
+  const dots = $('#tourDots');
+  dots.innerHTML = '';
+  TOUR_STEPS.forEach((_, i) => {
+    const d = document.createElement('i');
+    if(i === tourIdx) d.className = 'on'; else if(i < tourIdx) d.className = 'done';
+    dots.appendChild(d);
+  });
+  $('#tourBack').disabled = tourIdx === 0;
+  const last = tourIdx === TOUR_STEPS.length - 1;
+  $('#tourNext').textContent = last ? 'Finish' : 'Next';
+  $('#tourSkip').hidden = last;
+
+  setView(useAlt ? step.alt.view : step.view);
+  tourTargets().forEach(el => { if(el.tagName === 'DETAILS') el.open = true; });
+
+  const spot = $('#tourSpot');
+  if(!reducedMotion()){
+    spot.classList.add('anim');
+    clearTimeout(tourAnimT);
+    tourAnimT = setTimeout(() => spot.classList.remove('anim'), 380);
+  }
+  tourCardH = 0;
+  tourScroll();
+  tourLayout(true);
+}
+
+function showTourStep(i){ tourIdx = i; tourAlt = false; renderTourStep(); }
+function tourNext(){ if(tourIdx < TOUR_STEPS.length - 1) showTourStep(tourIdx + 1); else closeTour(); }
+function tourBack(){ if(tourIdx > 0) showTourStep(tourIdx - 1); }
+
+function openTour(start, from){
+  if(tourOpen) return;
+  tourOpen = true;
+  tourReturn = from || document.activeElement;
+  hideToast();
+  $('#tour').hidden = false;
+  showTourStep(start || 0);
+  $('#tourNext').focus({preventScroll:true});
+  tourRaf = requestAnimationFrame(tourTick);
+}
+/* finishing, skipping and Escape all count as "seen" */
+function closeTour(){
+  if(!tourOpen) return;
+  tourOpen = false;
+  cancelAnimationFrame(tourRaf);
+  $('#tour').hidden = true;
+  markTourDone();
+  if(isBlankPlan()) setView('setup');
+  const f = tourReturn; tourReturn = null;
+  if(f && document.contains(f) && typeof f.focus === 'function') f.focus({preventScroll:true});
+}
+function maybeStartTour(){
+  if(!tourSeen()) setTimeout(() => openTour(0, null), 500);
+}
+
+$('#tourNext').addEventListener('click', tourNext);
+$('#tourBack').addEventListener('click', tourBack);
+$('#tourSkip').addEventListener('click', closeTour);
+$('#tourTop').addEventListener('click', ev => openTour(0, ev.currentTarget));
+$('#replayTour').addEventListener('click', ev => {
+  ev.preventDefault(); ev.stopPropagation();          /* don't also fold/unfold the section */
+  openTour(0, ev.currentTarget);
+});
+document.addEventListener('keydown', ev => {
+  if(!tourOpen) return;
+  if(ev.key === 'Escape'){ ev.preventDefault(); closeTour(); return; }
+  const tag = ev.target && ev.target.tagName;
+  if(tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  if(ev.key === 'ArrowRight'){ ev.preventDefault(); tourNext(); }
+  else if(ev.key === 'ArrowLeft'){ ev.preventDefault(); tourBack(); }
+});
+window.addEventListener('resize', () => { tourCardH = 0; });
+
+/* ============================================================
    App shell: install button, offline service worker, resume refresh
    ============================================================ */
 let deferredInstall = null;
@@ -1860,7 +2162,8 @@ syncThemeButton();
 initCharts();
 update();
 if(document.fonts && document.fonts.ready){ document.fonts.ready.then(() => { if(lastR) renderCharts(lastR); }); }
-if(!localStorage.getItem || true){ try{ if(!localStorage.getItem(STORE_KEY)) saveNow(); }catch(e){} }
+try{ if(!localStorage.getItem(STORE_KEY)) saveNow(); }catch(e){}
+maybeStartTour();
 
 })();
 </script>

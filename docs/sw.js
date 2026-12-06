@@ -1,6 +1,6 @@
 /* ShiftGoal service worker: makes the app load offline.
    Bump CACHE whenever you change any cached file so installed copies update. */
-const CACHE = 'shiftgoal-v1';
+const CACHE = 'shiftgoal-v2';
 const ASSETS = [
   './', 'index.html', 'manifest.webmanifest',
   'vendor/chart.umd.js',
