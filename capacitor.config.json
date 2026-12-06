@@ -1,0 +1,6 @@
+{
+  "appId": "com.shiftgoal.app",
+  "appName": "ShiftGoal",
+  "webDir": "www",
+  "server": { "androidScheme": "https" }
+}

@@ -1,0 +1,1868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="ShiftGoal turns a savings goal into the work hours and shifts you need each week.">
+<meta name="theme-color" id="metaTheme" content="#f1f4fa">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ShiftGoal">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+/* Apply the saved (or OS) theme before first paint to avoid a flash */
+(function(){
+  var t = null;
+  try { t = localStorage.getItem('shiftgoal.theme'); } catch (e) {}
+  if (t !== 'light' && t !== 'dark') {
+    t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+  }
+  document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
+<title>ShiftGoal – Savings goal to work-hours planner</title>
+<style>
+@font-face{font-family:"Inter";font-style:normal;font-weight:200 800;font-display:swap;src:url(fonts/inter-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Inter";font-style:normal;font-weight:200 800;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:200 800;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:200 800;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+:root{
+  color-scheme: light;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-head: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --bg:#f1f4fa; --glow1:rgba(33,82,217,.11); --glow2:rgba(15,157,106,.08);
+  --card:#ffffff; --card2:#f4f6fb; --text:#111a2c; --muted:#53617a; --line:#dde3ef;
+  --primary:#2152d9; --primary-h:#1a43b5; --on-primary:#ffffff; --focus:#2b5fff;
+  --ok:#0f6a3c; --ok-bg:#e0f5e9;
+  --warn:#7a4700; --warn-bg:#fff0cf;
+  --risk:#a61b1b; --risk-bg:#fde3e3;
+  --done:#0a5c85; --done-bg:#dcf0fb;
+  --late:#3d4260; --late-bg:#e9eaf3;
+  --info:#2c4a85; --info-bg:#e6edfb;
+  --glass:rgba(255,255,255,.74); --tick:rgba(17,26,44,.16);
+  --shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06);
+  --lift:0 8px 18px rgba(16,24,40,.14);
+  --c1:#2152d9; --c2:#0f9d6a; --c3:#d9822b; --c4:#9b59d0;
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#0b111b; --glow1:rgba(126,164,255,.12); --glow2:rgba(79,217,160,.08);
+  --card:#141d2c; --card2:#1a2538; --text:#e9eef7; --muted:#a3b2c8; --line:#27354d;
+  --primary:#7ea4ff; --primary-h:#a2bdff; --on-primary:#0b1220; --focus:#9ab8ff;
+  --ok:#7fe0a8; --ok-bg:#12301f;
+  --warn:#ffd48a; --warn-bg:#3a2a0a;
+  --risk:#ff9d9d; --risk-bg:#3d1717;
+  --done:#86d4ff; --done-bg:#0f2f43;
+  --late:#c5c9e6; --late-bg:#262b44;
+  --info:#aac4ff; --info-bg:#1a2848;
+  --glass:rgba(16,24,38,.72); --tick:rgba(255,255,255,.22);
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.35);
+  --lift:0 8px 20px rgba(0,0,0,.45);
+  --c1:#7ea4ff; --c2:#4fd9a0; --c3:#ffb15e; --c4:#c895f2;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;color:var(--text);font:400 16px/1.5 var(--font-body);font-variant-numeric:tabular-nums;
+  -webkit-font-smoothing:antialiased;
+  background-color:var(--bg);
+  background-image:radial-gradient(900px 480px at 8% -8%,var(--glow1),transparent 62%),radial-gradient(760px 440px at 100% 0,var(--glow2),transparent 60%);
+  background-repeat:no-repeat;
+}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:var(--font-head)}
+button,input,select,textarea{font:inherit;color:inherit;font-variant-numeric:tabular-nums}
+.skip{position:absolute;left:-999px;top:8px;background:var(--primary);color:var(--on-primary);padding:8px 12px;border-radius:8px;z-index:100}
+.skip:focus{left:8px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+
+/* ---------- Header (glass) ---------- */
+.topbar{
+  position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:10px 24px;background:var(--glass);
+  -webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);
+  border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(255,255,255,.04),0 6px 20px rgba(16,24,40,.05)
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){ .topbar{background:var(--card)} }
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+  display:grid;place-items:center;width:42px;height:42px;border-radius:13px;color:#fff;
+  background:linear-gradient(135deg,#4d7cff 0%,#7a52ff 55%,#12c29b 100%);
+  box-shadow:0 6px 16px rgba(77,124,255,.38),inset 0 1px 0 rgba(255,255,255,.4),inset 0 -2px 0 rgba(0,0,0,.12)
+}
+.logo svg{width:22px;height:22px}
+.brand h1{font-size:1.25rem;line-height:1.1;font-weight:800;letter-spacing:-.02em}
+.brand p{font-size:.78rem;color:var(--muted);margin-top:2px}
+.topchips{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:.82rem;font-weight:700;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.theme-btn{
+  display:inline-flex;align-items:center;gap:7px;padding:6px 13px 6px 10px;border-radius:999px;cursor:pointer;
+  background:var(--card);border:1px solid var(--line);color:var(--text);font-weight:700;font-size:.82rem;
+  box-shadow:0 1px 2px rgba(16,24,40,.05);transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease
+}
+.theme-btn:hover{transform:translateY(-1px);box-shadow:var(--lift);border-color:var(--primary)}
+.theme-btn:active{transform:translateY(0) scale(.97);box-shadow:none}
+.theme-btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.theme-btn .i-sun{display:none}
+:root[data-theme="dark"] .theme-btn .i-sun{display:block}
+:root[data-theme="dark"] .theme-btn .i-moon{display:none}
+
+/* ---------- Layout ---------- */
+.app{max-width:1320px;margin:0 auto;padding:22px 20px}
+.grid{display:grid;grid-template-columns:minmax(340px,430px) minmax(0,1fr);gap:22px;align-items:start}
+.col{display:flex;flex-direction:column;gap:18px;min-width:0}
+@media (max-width:980px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .app{padding:14px}
+  .topbar{padding:10px 14px}
+}
+@media (max-width:520px){ .brand p{display:none} #themeLabel{display:none} .theme-btn{padding:6px 9px} }
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
+.card h2{font-size:1.05rem;font-weight:800;margin-bottom:3px;letter-spacing:-.015em}
+.card .sub{color:var(--muted);font-size:.85rem;margin-bottom:16px}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+/* ---------- Forms ---------- */
+.inset{display:block;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px}
+.inset + .inset{margin-top:12px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px}
+.fields .full{grid-column:1/-1}
+@media (max-width:420px){.fields{grid-template-columns:1fr}}
+.field{min-width:0}
+.field>label,.lbl{display:block;font-weight:600;font-size:.8rem;margin-bottom:5px;color:var(--text)}
+.opt{font-weight:400;color:var(--muted)}
+.control{
+  display:flex;align-items:stretch;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden;
+  transition:border-color .15s ease,box-shadow .15s ease
+}
+.control:hover{border-color:color-mix(in srgb,var(--primary) 40%,var(--line))}
+.control:focus-within{
+  outline:2px solid transparent;border-color:var(--focus);
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--focus) 26%,transparent)
+}
+.control input,.control select{flex:1;min-width:0;border:0;background:transparent;padding:10px 12px;font-size:1rem;outline:none;width:100%;font-weight:500}
+.control input::placeholder{color:var(--muted);opacity:.7;font-weight:400}
+.control .affix{display:grid;place-items:center;padding:0 11px;color:var(--muted);background:var(--card2);font-size:.85rem;font-weight:700;white-space:nowrap}
+.control .affix.pre{border-right:1px solid var(--line)}
+.control .affix.post{border-left:1px solid var(--line)}
+.control select{cursor:pointer}
+.control select option{color:#152033;background:#fff}
+.field[data-invalid="true"] .control{border-color:var(--risk)}
+.hint{display:block;font-size:.78rem;color:var(--risk);margin-top:4px}
+.hint:empty{display:none}
+.help{font-size:.78rem;color:var(--muted);margin-top:6px}
+textarea{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px;resize:vertical;min-height:46px;transition:border-color .15s,box-shadow .15s}
+textarea:focus-visible{outline:2px solid transparent;border-color:var(--focus);box-shadow:0 0 0 4px color-mix(in srgb,var(--focus) 26%,transparent)}
+
+.btn{
+  appearance:none;border:1px solid var(--line);background:var(--card);color:var(--text);padding:9px 15px;border-radius:12px;
+  font-weight:700;cursor:pointer;font-size:.9rem;line-height:1.2;
+  transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease,background .15s ease
+}
+.btn:hover{border-color:var(--primary)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(180deg,color-mix(in srgb,var(--primary) 88%,#fff),var(--primary));color:var(--on-primary);border-color:var(--primary);box-shadow:0 4px 12px color-mix(in srgb,var(--primary) 30%,transparent)}
+.btn.primary:hover{background:var(--primary-h);border-color:var(--primary-h);transform:translateY(-1px)}
+.btn.primary:active{transform:translateY(0) scale(.98)}
+.btn.danger{color:var(--risk)}
+.btn.danger.armed{background:var(--risk);color:#fff;border-color:var(--risk)}
+.btn.sm{padding:6px 10px;font-size:.82rem}
+.btn[aria-pressed="true"]{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.btn-row{display:flex;flex-wrap:wrap;gap:8px}
+
+/* preset pills */
+.pill{
+  display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:9px 16px;background:var(--card2);
+  box-shadow:0 1px 2px rgba(16,24,40,.05)
+}
+.pill svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:var(--primary)}
+.pill:hover{transform:translateY(-2px);box-shadow:var(--lift);border-color:var(--primary);background:var(--card)}
+.pill:active{transform:translateY(0) scale(.96);box-shadow:none}
+
+.icon-btn{appearance:none;border:1px solid transparent;background:transparent;color:var(--muted);width:34px;height:34px;border-radius:10px;display:grid;place-items:center;cursor:pointer;flex:none;transition:background .15s,color .15s}
+.icon-btn:hover{color:var(--risk);background:var(--risk-bg)}
+.icon-btn svg{width:18px;height:18px}
+.msg{font-size:.85rem;min-height:1.2em;margin-top:8px}
+.msg.err{color:var(--risk)}
+.msg.okk{color:var(--ok)}
+.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
+.group-title{font-family:var(--font-head);font-size:.74rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:800;margin:0 0 12px}
+.toggle-group{display:flex;gap:4px;margin-bottom:14px;padding:4px;border-radius:999px;background:var(--card2);border:1px solid var(--line)}
+.toggle-group .btn{flex:1;border:0;background:transparent;border-radius:999px;box-shadow:none}
+.toggle-group .btn[aria-pressed="true"]{background:var(--primary);color:var(--on-primary);box-shadow:0 3px 10px color-mix(in srgb,var(--primary) 35%,transparent)}
+.link{background:none;border:0;padding:0;color:var(--primary);text-decoration:underline;cursor:pointer;font-size:.78rem}
+[hidden]{display:none !important}
+
+/* ---------- Expenses ---------- */
+.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.exp,.entry{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card2);
+  transition:border-color .15s ease,transform .15s ease,box-shadow .15s ease
+}
+.exp:hover,.entry:hover{border-color:var(--primary);border-color:color-mix(in srgb,var(--primary) 55%,var(--line));box-shadow:0 2px 10px rgba(16,24,40,.06)}
+.exp.off .exp-main{opacity:.55}
+.exp.off strong{text-decoration:line-through}
+.exp-main{flex:1;min-width:0}
+.exp-main strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.exp-main small{color:var(--muted);font-size:.78rem}
+.switch{position:relative;display:inline-block;width:46px;height:26px;flex:none}
+.switch input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;width:100%;height:100%;z-index:2}
+.switch .track{position:absolute;inset:0;border-radius:999px;background:var(--line);box-shadow:inset 0 1px 3px rgba(0,0,0,.18);transition:background .2s ease}
+.switch .track::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.3);transition:transform .2s cubic-bezier(.3,1.4,.5,1)}
+.switch input:checked + .track{background:linear-gradient(135deg,var(--c1),var(--c2))}
+.switch input:checked + .track::after{transform:translateX(20px)}
+.switch input:focus-visible + .track{outline:3px solid var(--focus);outline-offset:2px}
+.exp-sum{margin-top:12px;padding:11px 13px;border-radius:12px;background:var(--info-bg);color:var(--info);font-size:.86rem}
+.empty{padding:16px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px;font-size:.9rem}
+
+/* ---------- Alerts ---------- */
+.alerts{display:flex;flex-direction:column;gap:10px}
+.alert{display:flex;gap:12px;padding:13px 15px;border-radius:14px;border:1px solid transparent;border-left-width:4px}
+.alert .a-icon{font-size:1.15rem;line-height:1.4;flex:none}
+.alert strong{display:block;font-family:var(--font-head);font-weight:800}
+.alert p{font-size:.9rem;margin-top:2px}
+.alert.ok{background:var(--ok-bg);color:var(--ok);border-color:currentColor}
+.alert.warn{background:var(--warn-bg);color:var(--warn);border-color:currentColor}
+.alert.risk{background:var(--risk-bg);color:var(--risk);border-color:currentColor}
+.alert.info{background:var(--info-bg);color:var(--info);border-color:currentColor}
+.alert.done{background:var(--done-bg);color:var(--done);border-color:currentColor}
+.alert.late{background:var(--late-bg);color:var(--late);border-color:currentColor}
+.alert p,.alert strong{color:inherit}
+
+/* ---------- Status pills ---------- */
+.badge{
+  display:inline-flex;align-items:center;gap:6px;padding:5px 13px;border-radius:999px;font-weight:800;font-size:.8rem;letter-spacing:.01em;
+  border:1px solid currentColor;border-color:color-mix(in srgb,currentColor 42%,transparent);white-space:nowrap;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 1px 2px rgba(16,24,40,.06)
+}
+.badge.big{font-family:var(--font-head);font-size:1.02rem;padding:8px 16px;margin-top:10px}
+.badge.ontrack{background:var(--ok-bg);color:var(--ok)}
+.badge.behind{background:var(--warn-bg);color:var(--warn)}
+.badge.risk{background:var(--risk-bg);color:var(--risk)}
+.badge.completed{background:var(--done-bg);color:var(--done)}
+.badge.past{background:var(--late-bg);color:var(--late)}
+.badge.setup{background:var(--info-bg);color:var(--info)}
+
+/* ---------- KPI cards ---------- */
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.kpi{
+  --accent:var(--primary);
+  position:relative;overflow:hidden;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:18px;
+  padding:18px 18px 16px;box-shadow:var(--shadow)
+}
+.kpi::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--accent);
+  background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 35%,transparent))
+}
+.kpi::after{
+  content:"";position:absolute;right:-70px;top:-70px;width:220px;height:220px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,color-mix(in srgb,var(--accent) 22%,transparent),transparent 66%)
+}
+.kpi > *{position:relative;z-index:1}
+.k-rem{--accent:var(--c3)}
+.k-net{--accent:var(--c2)}
+.k-stat{--accent:var(--c4)}
+.k-label{display:flex;align-items:center;gap:8px;font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+.k-ico{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;flex:none;color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.k-ico svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.k-value{font-family:var(--font-head);font-size:1.95rem;font-weight:800;letter-spacing:-.03em;line-height:1.15;margin-top:8px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.k-sub{font-size:.82rem;color:var(--muted);margin-top:5px}
+#kStatusSub{margin-top:10px}
+.kpi.hero{
+  grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:22px 24px 20px;
+  background:var(--card);
+  background:linear-gradient(135deg,color-mix(in srgb,var(--primary) 14%,var(--card)) 0%,color-mix(in srgb,var(--c2) 8%,var(--card)) 100%);
+  border-color:color-mix(in srgb,var(--primary) 38%,var(--line));
+  box-shadow:0 1px 2px rgba(16,24,40,.05),0 14px 34px color-mix(in srgb,var(--primary) 16%,transparent)
+}
+.kpi.hero .k-value{font-size:clamp(2.5rem,6vw,3.6rem);margin-top:6px}
+.kpi.hero .k-sub{font-size:.9rem}
+.hero-main{min-width:0;flex:1 1 260px}
+.shift-pill{
+  display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 20px;border-radius:18px;
+  background:var(--primary);color:var(--on-primary);box-shadow:0 10px 24px color-mix(in srgb,var(--primary) 38%,transparent)
+}
+.shift-pill span{font-size:.7rem;text-transform:uppercase;letter-spacing:.09em;font-weight:800;opacity:.92}
+.shift-pill b{font-family:var(--font-head);font-size:1.5rem;font-weight:800;letter-spacing:-.02em}
+@media (max-width:760px){ .kpis{grid-template-columns:repeat(2,minmax(0,1fr))} .k-stat{grid-column:1/-1} }
+@media (max-width:480px){ .kpis{grid-template-columns:minmax(0,1fr)} }
+
+/* ---------- Progress ---------- */
+.progress-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.progress-top h2{margin:0}
+.progress-top b{font-family:var(--font-head);font-size:1.7rem;font-weight:800;letter-spacing:-.03em}
+.bar{
+  position:relative;height:24px;border-radius:999px;background:var(--card2);border:1px solid var(--line);
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.08)
+}
+.bar > div{
+  position:relative;height:100%;width:0;border-radius:999px;
+  background:linear-gradient(90deg,var(--c1),var(--c2));
+  box-shadow:0 0 18px color-mix(in srgb,var(--c2) 60%,transparent),0 0 4px color-mix(in srgb,var(--c1) 50%,transparent);
+  transition:width .7s cubic-bezier(.22,1,.36,1)
+}
+.bar > div::after{content:"";position:absolute;left:6px;right:6px;top:3px;height:34%;border-radius:999px;background:linear-gradient(rgba(255,255,255,.4),rgba(255,255,255,0))}
+.bar > div[style*="width: 0%"]{box-shadow:none}
+.bar::after{
+  content:"";position:absolute;inset:0;border-radius:999px;pointer-events:none;
+  background:linear-gradient(90deg,transparent calc(25% - 1px),var(--tick) calc(25% - 1px) 25%,transparent 25% calc(50% - 1px),var(--tick) calc(50% - 1px) 50%,transparent 50% calc(75% - 1px),var(--tick) calc(75% - 1px) 75%,transparent 75%)
+}
+@media (prefers-reduced-motion:reduce){
+  .bar > div,.switch .track,.switch .track::after,.pill,.btn,.theme-btn,.exp,.entry{transition:none}
+  .pill:hover,.theme-btn:hover,.btn.primary:hover{transform:none}
+}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:16px}
+.stat{--sc:var(--primary);position:relative;padding:12px 14px;border-radius:12px;background:var(--card2);border:1px solid var(--line);border-top:3px solid var(--sc)}
+.stat:nth-child(1){--sc:var(--c2)}
+.stat:nth-child(2){--sc:var(--c3)}
+.stat:nth-child(3){--sc:var(--c1)}
+.stat:nth-child(4){--sc:var(--c4)}
+.stat span{display:block;font-size:.68rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+.stat b{display:block;margin-top:2px;font-family:var(--font-head);font-size:1.15rem;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+
+/* ---------- Charts ---------- */
+.chart-box{position:relative;height:310px}
+.chart-fallback{display:none;padding:20px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+.no-chart .chart-box{display:none}
+.no-chart .chart-fallback{display:block}
+
+/* ---------- History ---------- */
+.e-main{flex:1;min-width:0}
+.e-line{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.e-line strong{font-weight:700}
+.e-notes{font-size:.82rem;color:var(--muted);overflow-wrap:anywhere;margin-top:2px}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;font-weight:800;padding:3px 10px;border-radius:999px}
+.tag::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.tag.shift{background:var(--info-bg);color:var(--info)}
+.tag.cash{background:var(--ok-bg);color:var(--ok)}
+.tag.cashout{background:var(--warn-bg);color:var(--warn)}
+.e-amt{font-family:var(--font-head);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;padding:4px 11px;border-radius:999px;font-size:.88rem}
+.e-amt.pos{background:var(--ok-bg);color:var(--ok)}
+.e-amt.neg{background:var(--risk-bg);color:var(--risk)}
+.hist-sum{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;font-size:.84rem;color:var(--muted)}
+.hist-sum span{padding:5px 11px;border-radius:999px;background:var(--card2);border:1px solid var(--line)}
+.hist-sum b{color:var(--text)}
+.entries-scroll{max-height:460px;overflow:auto;padding-right:2px}
+.foot{max-width:1320px;margin:0 auto;padding:6px 20px 30px;color:var(--muted);font-size:.8rem}
+
+/* ---------- Usability additions ---------- */
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+input,select,textarea,button,summary,h2{scroll-margin-top:calc(var(--hdr,72px) + 64px)}
+
+/* collapsible sections */
+.fold > summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:12px;margin:-4px -6px;padding:4px 6px}
+.fold > summary::-webkit-details-marker{display:none}
+.fold > summary h2{margin:0}
+.fold > summary:hover h2{color:var(--primary)}
+.chev{width:9px;height:9px;border-right:2.5px solid var(--muted);border-bottom:2.5px solid var(--muted);transform:rotate(45deg);transition:transform .2s ease;flex:none;margin:-3px 4px 0 0}
+.fold[open] > summary .chev{transform:rotate(-135deg);margin:3px 4px 0 0}
+.fold-body{padding-top:16px}
+.fold.how{padding:14px 20px}
+.how-list{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:9px;font-size:.9rem}
+.how-list li::marker{color:var(--primary);font-weight:800}
+.how-list b{font-weight:700}
+
+/* desktop: inputs scroll on their own so the results stay in view while you type */
+@media (min-width:981px){
+  #controls{position:sticky;top:calc(var(--hdr,72px) + 14px);max-height:calc(100vh - var(--hdr,72px) - 28px);overflow-y:auto;overscroll-behavior:contain;padding:4px 8px 24px 4px;margin:-4px -8px 0 -4px;scrollbar-width:thin}
+  #controls > *{flex:none}
+}
+
+/* mobile: switch between Inputs and Results */
+.viewtabs{display:none}
+@media (max-width:980px){
+  .viewtabs{display:flex;gap:4px;position:sticky;top:var(--hdr,64px);z-index:15;margin:0 0 14px;padding:4px;border-radius:999px;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);box-shadow:var(--shadow)}
+  .viewtabs .btn{flex:1;border:0;background:transparent;border-radius:999px;padding:10px 14px}
+  .viewtabs .btn[aria-pressed="true"]{background:var(--primary);color:var(--on-primary);box-shadow:0 3px 10px color-mix(in srgb,var(--primary) 35%,transparent)}
+  .grid[data-view="dash"] #controls{display:none}
+  .grid[data-view="setup"] #dashboard{display:none}
+}
+
+/* undo toast */
+.toast{position:fixed;left:0;right:0;margin:0 auto;width:max-content;bottom:20px;z-index:60;transform:translateY(14px);display:flex;align-items:center;gap:10px;max-width:min(560px,calc(100vw - 24px));padding:10px 10px 10px 16px;border-radius:14px;background:var(--text);color:var(--bg);box-shadow:0 12px 32px rgba(0,0,0,.35);font-size:.9rem;font-weight:600;opacity:0;visibility:hidden;transition:opacity .2s ease,transform .2s ease,visibility 0s .2s}
+.toast.show{opacity:1;visibility:visible;transform:translateY(0);transition:opacity .2s ease,transform .2s ease}
+#toastText{flex:1;min-width:0}
+.toast button{appearance:none;border:0;border-radius:10px;padding:8px 13px;font-weight:800;cursor:pointer;background:rgba(127,127,127,.3);color:inherit;flex:none}
+.toast button.undo{background:var(--primary);color:var(--on-primary)}
+.toast button:hover{filter:brightness(1.12)}
+@media (prefers-reduced-motion:reduce){.toast,.toast.show,.chev{transition:none}}
+
+.alert .btn{margin:6px 0 0 2px;color:var(--text)}
+
+/* bigger touch targets on phones and tablets */
+@media (pointer:coarse){
+  .icon-btn{width:44px;height:44px}
+  .btn{min-height:44px}
+  .control input,.control select{padding-top:12px;padding-bottom:12px}
+  .switch input{top:-9px;left:-9px;width:calc(100% + 18px);height:calc(100% + 18px)}
+}
+
+/* ---------- App shell ---------- */
+html{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}
+body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+.topbar{padding-top:calc(10px + env(safe-area-inset-top))}
+.toast{bottom:calc(20px + env(safe-area-inset-bottom))}
+.foot{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+</style>
+</head>
+<body>
+<a class="skip" href="#dashboard">Skip to dashboard</a>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg></div>
+    <div>
+      <h1>ShiftGoal</h1>
+      <p>Turn a savings goal into work hours</p>
+    </div>
+  </div>
+  <div class="topchips">
+    <span id="hdrBadge" class="badge setup">Setup needed</span>
+    <span id="hdrHours" class="chip">— h / week</span>
+    <button type="button" id="installBtn" class="theme-btn" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+      <span>Install</span>
+    </button>
+    <button type="button" id="themeToggle" class="theme-btn" aria-label="Switch to dark theme">
+      <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <span id="themeLabel">Dark</span>
+    </button>
+  </div>
+</header>
+
+<noscript><div class="app"><div class="card">ShiftGoal needs JavaScript enabled to run.</div></div></noscript>
+
+<main class="app">
+<div class="viewtabs" role="group" aria-label="Choose what to show">
+  <button type="button" class="btn" id="vtSetup" aria-pressed="false">Inputs</button>
+  <button type="button" class="btn" id="vtDash" aria-pressed="true">Results</button>
+</div>
+<div class="grid" data-view="dash">
+
+  <!-- ================= LEFT: controls ================= -->
+  <div class="col" id="controls">
+
+    <details class="card fold" id="foldPresets" open>
+      <summary><h2 id="presetsH">Demo presets</h2><span class="chev" aria-hidden="true"></span></summary>
+      <div class="fold-body">
+      <p class="sub">One click loads a full sample scenario (goal, expenses and past shifts).</p>
+      <div class="btn-row">
+        <button type="button" class="btn pill" data-preset="student"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>Student Trip / Laptop</button>
+        <button type="button" class="btn pill" data-preset="emergency"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Emergency Fund</button>
+        <button type="button" class="btn pill" data-preset="tight"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>Tight Deadline</button>
+        <button type="button" class="btn pill danger" id="btnReset">Clear / Reset</button>
+      </div>
+    </div>
+    </details>
+
+    <details class="card fold" id="foldSetup" open>
+      <summary><h2 id="setupH">Goal &amp; work setup</h2><span class="chev" aria-hidden="true"></span></summary>
+      <div class="fold-body">
+      <p class="sub">Everything recalculates as you type.</p>
+
+      <div class="inset">
+      <div class="group-title">Savings goal</div>
+      <div class="fields">
+        <div class="field full">
+          <label for="goalTitle">Goal title</label>
+          <div class="control"><input id="goalTitle" type="text" maxlength="80" placeholder="e.g. New laptop" autocomplete="off"></div>
+        </div>
+        <div class="field" id="f-target">
+          <label for="goalTarget">Target amount</label>
+          <div class="control"><span class="affix pre cur-sym">$</span><input id="goalTarget" type="number" inputmode="decimal" min="0" step="0.01" placeholder="1500" aria-describedby="h-target"></div>
+          <span class="hint" id="h-target"></span>
+        </div>
+        <div class="field" id="f-saved">
+          <label for="goalSaved">Saved so far <span class="opt">(starting balance)</span></label>
+          <div class="control"><span class="affix pre cur-sym">$</span><input id="goalSaved" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0" aria-describedby="h-saved"></div>
+          <span class="hint" id="h-saved"></span>
+        </div>
+        <div class="field" id="f-date">
+          <label for="goalDate">Target date</label>
+          <div class="control"><input id="goalDate" type="date" aria-describedby="h-date"></div>
+          <span class="hint" id="h-date"></span>
+        </div>
+        <div class="field">
+          <label for="currency">Currency</label>
+          <div class="control">
+            <select id="currency">
+              <option value="USD">USD ($)</option>
+              <option value="EUR">EUR (€)</option>
+              <option value="GBP">GBP (£)</option>
+              <option value="PLN">PLN (zł)</option>
+              <option value="CAD">CAD (C$)</option>
+              <option value="AUD">AUD (A$)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      </div>
+
+      <div class="inset">
+      <div class="group-title">Work &amp; pay</div>
+      <div class="fields">
+        <div class="field" id="f-wage">
+          <label for="wage">Hourly wage <span class="opt">(gross)</span></label>
+          <div class="control"><span class="affix pre cur-sym">$</span><input id="wage" type="number" inputmode="decimal" min="0" step="0.01" placeholder="14.50" aria-describedby="h-wage"></div>
+          <span class="hint" id="h-wage"></span>
+        </div>
+        <div class="field" id="f-tax">
+          <label for="tax">Tax / deductions</label>
+          <div class="control"><input id="tax" type="number" inputmode="decimal" min="0" max="99.99" step="0.01" placeholder="15" aria-describedby="h-tax"><span class="affix post">%</span></div>
+          <span class="hint" id="h-tax"></span>
+        </div>
+        <div class="field" id="f-shift">
+          <label for="shiftLen">Standard shift <span class="opt">(hours)</span></label>
+          <div class="control"><input id="shiftLen" type="number" inputmode="decimal" min="0" max="24" step="0.25" placeholder="6" aria-describedby="h-shift"><span class="affix post">hrs</span></div>
+          <span class="hint" id="h-shift"></span>
+        </div>
+        <div class="field" id="f-max">
+          <label for="maxWeekly">Max comfortable hours / week <span class="opt">(optional)</span></label>
+          <div class="control"><input id="maxWeekly" type="number" inputmode="decimal" min="0" max="168" step="0.5" placeholder="25" aria-describedby="h-max"><span class="affix post">hrs</span></div>
+          <span class="hint" id="h-max"></span>
+        </div>
+      </div>
+      </div>
+      <p class="help">Tip: the workload warning triggers when the plan needs more than your comfortable weekly hours. Without a limit, anything over 100 h/week is flagged.</p>
+    </div>
+    </details>
+
+    <details class="card fold" id="foldExp" open>
+      <summary><h2 id="expH">Recurring expenses</h2><span class="chev" aria-hidden="true"></span></summary>
+      <div class="fold-body">
+      <p class="sub">Bills you must cover from your pay. Toggle one off to see how it changes the plan.</p>
+      <form id="expForm" class="inset" novalidate>
+        <div class="fields">
+          <div class="field full">
+            <label for="expLabel">Expense</label>
+            <div class="control"><input id="expLabel" type="text" maxlength="60" placeholder="e.g. Phone plan" autocomplete="off"></div>
+          </div>
+          <div class="field">
+            <label for="expAmount">Amount</label>
+            <div class="control"><span class="affix pre cur-sym">$</span><input id="expAmount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="25"></div>
+          </div>
+          <div class="field">
+            <label for="expFreq">Frequency</label>
+            <div class="control">
+              <select id="expFreq"><option value="monthly">Monthly</option><option value="weekly">Weekly</option></select>
+            </div>
+          </div>
+        </div>
+        <div class="btn-row" style="margin-top:12px"><button class="btn primary" type="submit">Add expense</button></div>
+        <div class="msg" id="expMsg" role="status"></div>
+      </form>
+      <ul class="list" id="expList" style="margin-top:14px"></ul>
+      <div class="exp-sum" id="expSum"></div>
+    </div>
+    </details>
+
+    <details class="card fold" id="foldLog" open>
+      <summary><h2 id="logH">Log progress</h2><span class="chev" aria-hidden="true"></span></summary>
+      <div class="fold-body">
+      <p class="sub">Record a finished shift or move cash in/out of your savings. The plan updates immediately.</p>
+      <div class="toggle-group" role="group" aria-label="Choose what to log">
+        <button type="button" class="btn" id="tabShift" aria-pressed="true">Log a shift</button>
+        <button type="button" class="btn" id="tabCash" aria-pressed="false">Add / adjust cash</button>
+      </div>
+
+      <form id="shiftForm" class="inset" novalidate>
+        <div class="fields">
+          <div class="field">
+            <label for="shDate">Date</label>
+            <div class="control"><input id="shDate" type="date"></div>
+          </div>
+          <div class="field">
+            <label for="shHours">Hours worked</label>
+            <div class="control"><input id="shHours" type="number" inputmode="decimal" min="0" max="24" step="0.25" placeholder="6"><span class="affix post">hrs</span></div>
+          </div>
+          <div class="field full">
+            <label for="shAmount">Put toward goal <span class="opt">(take-home pay, editable)</span></label>
+            <div class="control"><span class="affix pre cur-sym">$</span><input id="shAmount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="auto"></div>
+            <div class="help">Auto-calculated as hours × wage after tax. Lower it if part of this pay went to bills. <button type="button" class="link" id="shAuto" hidden>Reset to auto</button></div>
+          </div>
+          <div class="field full">
+            <label for="shNotes">Notes <span class="opt">(optional)</span></label>
+            <textarea id="shNotes" rows="1" maxlength="140" placeholder="e.g. Weekend café shift"></textarea>
+          </div>
+        </div>
+        <div class="btn-row" style="margin-top:12px"><button class="btn primary" type="submit">Log shift</button></div>
+        <div class="msg" id="shMsg" role="status"></div>
+      </form>
+
+      <form id="cashForm" class="inset" novalidate hidden>
+        <div class="fields">
+          <div class="field">
+            <label for="cashAmt">Amount</label>
+            <div class="control"><span class="affix pre cur-sym">$</span><input id="cashAmt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="50"></div>
+          </div>
+          <div class="field">
+            <label for="cashDate">Date</label>
+            <div class="control"><input id="cashDate" type="date"></div>
+          </div>
+          <div class="field full">
+            <label for="cashNote">Note <span class="opt">(optional)</span></label>
+            <div class="control"><input id="cashNote" type="text" maxlength="100" placeholder="e.g. Birthday money" autocomplete="off"></div>
+          </div>
+        </div>
+        <div class="btn-row" style="margin-top:12px">
+          <button class="btn primary" type="submit" id="cashAdd">Add to savings</button>
+          <button class="btn" type="button" id="cashSub">Subtract</button>
+        </div>
+        <div class="msg" id="cashMsg" role="status"></div>
+      </form>
+    </div>
+    </details>
+  </div>
+
+  <!-- ================= RIGHT: dashboard ================= -->
+  <div class="col" id="dashboard" tabindex="-1">
+
+    <div class="alerts" id="alerts" aria-live="polite"></div>
+
+    <section class="kpis" aria-label="Key numbers">
+      <article class="kpi hero">
+        <div class="hero-main">
+          <div class="k-label"><span class="k-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>Required work hours / week</div>
+          <div class="k-value" id="kHours">—</div>
+          <div class="k-sub" id="kHoursSub"></div>
+        </div>
+        <div class="shift-pill"><span>Shifts / week</span><b id="kShifts">—</b></div>
+      </article>
+      <article class="kpi k-rem">
+        <div class="k-label"><span class="k-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span>Remaining to save</div>
+        <div class="k-value" id="kRemaining">—</div>
+        <div class="k-sub" id="kRemainingSub"></div>
+      </article>
+      <article class="kpi k-net">
+        <div class="k-label"><span class="k-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>Net available per hour</div>
+        <div class="k-value" id="kNet">—</div>
+        <div class="k-sub" id="kNetSub"></div>
+      </article>
+      <article class="kpi k-stat">
+        <div class="k-label"><span class="k-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span>Goal status</div>
+        <div><span class="badge big setup" id="kBadge">Setup needed</span></div>
+        <div class="k-sub" id="kStatusSub"></div>
+      </article>
+    </section>
+
+    <details class="card fold how" id="foldHow">
+      <summary><h2>How is this plan calculated?</h2><span class="chev" aria-hidden="true"></span></summary>
+      <div class="fold-body">
+        <ol class="how-list">
+          <li><b>Take-home per hour</b> = hourly wage × (1 − tax %).</li>
+          <li><b>Remaining to save</b> = target − (starting balance + logged shifts + cash you added or removed).</li>
+          <li><b>Expenses until the deadline</b> = your active weekly and monthly expenses, spread over the days left. Your pay has to cover them too, so they are added to what you must earn.</li>
+          <li><b>Required hours / week</b> = (remaining + expenses) ÷ take-home per hour ÷ weeks left. <b>Shifts / week</b> divides that by your standard shift length.</li>
+          <li><b>Net available per hour</b> = take-home per hour minus the expenses that fall on each hour at the required pace.</li>
+          <li><b>Status:</b> <em>Completed</em> when you have saved the target; <em>Past Deadline</em> when the date has gone by; <em>At Risk / High Hours</em> when the plan needs more than your comfortable weekly hours (or 100 h if you set none); <em>Behind Schedule</em> when your last 4 weeks averaged under 85% of the required hours; otherwise <em>On Track</em>.</li>
+        </ol>
+      </div>
+    </details>
+
+    <section class="card" aria-labelledby="progH">
+      <div class="progress-top">
+        <h2 id="progH">Progress</h2>
+        <b id="pPct">0%</b>
+      </div>
+      <div class="bar" role="progressbar" aria-labelledby="progH" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="pBar"><div id="pFill"></div></div>
+      <p class="sub" id="pText" style="margin:8px 0 0"></p>
+      <div class="stats">
+        <div class="stat"><span>Saved so far</span><b id="sSaved">—</b></div>
+        <div class="stat"><span>Time left</span><b id="sDays">—</b></div>
+        <div class="stat"><span>Total hours still needed</span><b id="sTotalHrs">—</b></div>
+        <div class="stat"><span>Hours / month</span><b id="sMonthHrs">—</b></div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="c1H" id="trajCard">
+      <h2 id="c1H">Savings trajectory</h2>
+      <p class="sub">Actual savings so far, the straight-line path you need, and where your recent pace would land you.</p>
+      <div class="chart-box"><canvas id="trajCanvas" role="img" aria-label="Line chart of savings over time versus the goal"></canvas></div>
+      <div class="chart-fallback">The charts couldn't load. Everything else keeps working.</div>
+    </section>
+
+    <section class="card" aria-labelledby="c2H" id="hoursCard">
+      <h2 id="c2H">Weekly hours</h2>
+      <p class="sub">Hours you logged in the last 8 weeks versus the weekly hours the plan requires.</p>
+      <div class="chart-box" style="height:260px"><canvas id="hoursCanvas" role="img" aria-label="Bar chart of weekly hours worked versus required hours"></canvas></div>
+      <div class="chart-fallback">The charts couldn't load. Everything else keeps working.</div>
+    </section>
+
+    <section class="card" aria-labelledby="histH">
+      <div class="card-head">
+        <div>
+          <h2 id="histH" tabindex="-1">Shift &amp; progress log</h2>
+          <p class="sub">Newest first. Deleting an entry reverses its effect on your savings.</p>
+        </div>
+        <button type="button" class="btn primary sm" id="jumpLog">+ Log a shift</button>
+      </div>
+      <div class="hist-sum" id="histSum"></div>
+      <div class="entries-scroll"><ul class="list" id="entryList"></ul></div>
+    </section>
+  </div>
+</div>
+</main>
+
+<footer class="foot">
+  Your data stays in this browser (localStorage). All money is calculated in whole cents to avoid floating-point drift.
+  <span id="storageWarn" hidden> ⚠ Browser storage is unavailable, so changes won't persist after you close this page.</span>
+</footer>
+
+<div class="toast" id="toast">
+  <span id="toastText"></span>
+  <button type="button" class="undo" id="toastUndo">Undo</button>
+  <button type="button" id="toastClose" aria-label="Dismiss message">✕</button>
+</div>
+<div class="sr-only" id="live" role="status" aria-live="polite"></div>
+
+<script src="vendor/chart.umd.js"></script>
+<script>
+(function(){
+'use strict';
+
+/* ============================================================
+   Constants & tiny helpers
+   ============================================================ */
+const STORE_KEY = 'shiftgoal.v1';
+const MAX_MONEY = 1000000000;   // 10,000,000.00 in cents
+const MAX_EXP   = 100000000;    // 1,000,000.00 in cents per expense
+const MAX_WAGE  = 1000000;      // 10,000.00 / hour in cents
+const MAX_DAYS  = 3650;         // 10 years
+const DAY = 86400000;
+const CURRENCIES = ['USD','EUR','GBP','PLN','CAD','AUD'];
+
+const $  = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const pad = n => String(n).padStart(2, '0');
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---- dates: all stored as 'YYYY-MM-DD', math done in UTC to dodge DST ---- */
+function todayYMD(){ const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); }
+function ymdToMs(s){
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
+  if(!m) return null;
+  const ms = Date.UTC(+m[1], +m[2]-1, +m[3]);
+  const d = new Date(ms);
+  if(d.getUTCMonth() !== +m[2]-1 || d.getUTCDate() !== +m[3]) return null;
+  return ms;
+}
+function msToYMD(ms){ const d = new Date(ms); return d.getUTCFullYear() + '-' + pad(d.getUTCMonth()+1) + '-' + pad(d.getUTCDate()); }
+function addDays(ymd, n){ return msToYMD(ymdToMs(ymd) + n * DAY); }
+function diffDays(a, b){ return Math.round((ymdToMs(b) - ymdToMs(a)) / DAY); }   // b - a
+
+/* ---- exact decimal parsing: "12.345" -> 1235 (hundredths, half-up) ---- */
+function toCents(v){
+  if(v === null || v === undefined) return null;
+  const s = String(v).trim().replace(',', '.');
+  if(!/^-?(\d+\.?\d*|\.\d+)$/.test(s)) return null;
+  const neg = s[0] === '-';
+  const body = neg ? s.slice(1) : s;
+  const parts = body.split('.');
+  const ip = parts[0], fp = parts[1] || '';
+  if(ip.length > 12) return null;
+  const f = (fp + '000').slice(0, 3);
+  let c = parseInt(ip || '0', 10) * 100 + parseInt(f.slice(0, 2), 10);
+  if(f.charCodeAt(2) >= 53) c += 1;
+  return (neg && c !== 0) ? -c : c;
+}
+function centsToStr(c){
+  const neg = c < 0; const a = Math.abs(c);
+  return (neg ? '-' : '') + Math.floor(a / 100) + '.' + pad(a % 100);
+}
+/* credit for a shift: wage(cents) × (1 - tax) × hours(hundredths) — one rounding at the very end */
+function creditCents(wageCents, taxBp, hh){
+  return Math.round(wageCents * (10000 - taxBp) * hh / 1000000);
+}
+
+/* ---- formatting ---- */
+const fmtCache = {};
+function moneyFmt(cur, compact){
+  const k = cur + (compact ? 'c' : '');
+  if(!fmtCache[k]){
+    try{
+      fmtCache[k] = new Intl.NumberFormat(undefined, compact
+        ? {style:'currency', currency:cur, notation:'compact', maximumFractionDigits:1}
+        : {style:'currency', currency:cur});
+    }catch(e){ fmtCache[k] = {format: v => v.toFixed(2)}; }
+  }
+  return fmtCache[k];
+}
+const money = c => moneyFmt(state.currency).format(Math.round(c) / 100);
+const moneyMajor = v => moneyFmt(state.currency).format(v);
+const moneyShort = v => moneyFmt(state.currency, true).format(v);
+const hrsFmt = new Intl.NumberFormat(undefined, {maximumFractionDigits:1});
+const hrs = h => hrsFmt.format(h);
+const fmtDate = ymd => new Intl.DateTimeFormat(undefined, {day:'numeric', month:'short', year:'numeric', timeZone:'UTC'}).format(new Date(ymdToMs(ymd)));
+const fmtDateShort = ymd => new Intl.DateTimeFormat(undefined, {day:'numeric', month:'short', timeZone:'UTC'}).format(new Date(ymdToMs(ymd)));
+const fmtDateLong = ymd => new Intl.DateTimeFormat(undefined, {weekday:'short', day:'numeric', month:'short', timeZone:'UTC'}).format(new Date(ymdToMs(ymd)));
+function currencySymbol(cur){
+  try{
+    const p = new Intl.NumberFormat(undefined, {style:'currency', currency:cur, currencyDisplay:'narrowSymbol'}).formatToParts(0).find(x => x.type === 'currency');
+    return p ? p.value : cur;
+  }catch(e){ return cur; }
+}
+const plural = (n, one, many) => (Math.abs(n - 1) < 1e-9 ? one : many);
+
+/* ============================================================
+   State, presets, persistence
+   ============================================================ */
+function blankState(cur){
+  return {
+    v: 1,
+    currency: cur || 'USD',
+    goal: {title:'', target:'', saved:'', date:''},
+    work: {wage:'', tax:'15', shift:'6', max:''},
+    expenses: [],
+    entries: []
+  };
+}
+
+const presets = {
+  student(cur){
+    const t = todayYMD();
+    const s = blankState(cur);
+    s.goal = {title:'Laptop + summer trip', target:'1800', saved:'300', date:addDays(t, 70)};
+    s.work = {wage:'13.50', tax:'15', shift:'6', max:'20'};
+    s.expenses = [
+      {id:uid(), label:'Phone plan', amount:2500, freq:'monthly', active:true},
+      {id:uid(), label:'Bus pass', amount:1000, freq:'weekly', active:true},
+      {id:uid(), label:'Streaming', amount:999, freq:'monthly', active:true},
+      {id:uid(), label:'Gym (paused)', amount:1500, freq:'monthly', active:false}
+    ];
+    addSampleShifts(s, [[22,6,'Café shift'],[19,6,'Café shift'],[15,6,'Café shift'],[12,6,'Weekend rush'],[8,6,'Café shift'],[5,6,'Café shift'],[2,5,'Closing shift']]);
+    s.entries.push({id:uid(), type:'cash', date:addDays(t, -9), hours:0, notes:'Birthday money', amountCents:5000});
+    return s;
+  },
+  emergency(cur){
+    const t = todayYMD();
+    const s = blankState(cur);
+    s.goal = {title:'Emergency fund (3 months)', target:'5000', saved:'800', date:addDays(t, 180)};
+    s.work = {wage:'18', tax:'18', shift:'8', max:'40'};
+    s.expenses = [
+      {id:uid(), label:'Rent share', amount:45000, freq:'monthly', active:true},
+      {id:uid(), label:'Groceries', amount:6000, freq:'weekly', active:true},
+      {id:uid(), label:'Phone & internet', amount:3000, freq:'monthly', active:true},
+      {id:uid(), label:'Car insurance (optional)', amount:9000, freq:'monthly', active:false}
+    ];
+    addSampleShifts(s, [[26,8,'Warehouse shift'],[23,8,'Warehouse shift'],[19,8,'Warehouse shift'],[16,8,'Warehouse shift'],[12,8,'Warehouse shift'],[9,8,'Warehouse shift']]);
+    return s;
+  },
+  tight(cur){
+    const t = todayYMD();
+    const s = blankState(cur);
+    s.goal = {title:'Concert + deposit', target:'3000', saved:'200', date:addDays(t, 42)};
+    s.work = {wage:'12', tax:'15', shift:'8', max:'25'};
+    s.expenses = [
+      {id:uid(), label:'Rent', amount:30000, freq:'monthly', active:true},
+      {id:uid(), label:'Food', amount:3500, freq:'weekly', active:true}
+    ];
+    addSampleShifts(s, [[6,8,'Warehouse shift'],[3,8,'Warehouse shift']]);
+    return s;
+  }
+};
+function addSampleShifts(s, list){
+  const t = todayYMD();
+  const wage = toCents(s.work.wage), bp = toCents(s.work.tax);
+  list.forEach(([ago, h, note]) => {
+    const hh = Math.round(h * 100);
+    s.entries.push({id:uid(), type:'shift', date:addDays(t, -ago), hours:hh, notes:note, amountCents:creditCents(wage, bp, hh)});
+  });
+}
+
+function sanitize(o){
+  if(!o || typeof o !== 'object') return null;
+  const b = blankState(CURRENCIES.indexOf(o.currency) >= 0 ? o.currency : 'USD');
+  const str = (v, max) => typeof v === 'string' ? v.slice(0, max) : (typeof v === 'number' && isFinite(v) ? String(v) : '');
+  const int = v => (Number.isInteger(v) && Math.abs(v) <= MAX_MONEY) ? v : 0;
+  if(o.goal) b.goal = {title:str(o.goal.title,80), target:str(o.goal.target,20), saved:str(o.goal.saved,20), date:str(o.goal.date,10)};
+  if(o.work) b.work = {wage:str(o.work.wage,20), tax:str(o.work.tax,10), shift:str(o.work.shift,10), max:str(o.work.max,10)};
+  if(Array.isArray(o.expenses)){
+    b.expenses = o.expenses.slice(0, 50).map(e => ({
+      id: str(e && e.id, 30) || uid(),
+      label: str(e && e.label, 60),
+      amount: int(e && e.amount),
+      freq: (e && e.freq === 'weekly') ? 'weekly' : 'monthly',
+      active: !(e && e.active === false)
+    })).filter(e => e.label && e.amount > 0 && e.amount <= MAX_EXP);
+  }
+  if(Array.isArray(o.entries)){
+    b.entries = o.entries.slice(0, 3000).map(e => ({
+      id: str(e && e.id, 30) || uid(),
+      type: (e && e.type === 'cash') ? 'cash' : 'shift',
+      date: str(e && e.date, 10),
+      hours: Math.max(0, Math.min(2400, int(e && e.hours))),
+      notes: str(e && e.notes, 140),
+      amountCents: int(e && e.amountCents)
+    })).filter(e => ymdToMs(e.date) !== null);
+  }
+  return b;
+}
+
+let storageOK = true;
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw){ const s = sanitize(JSON.parse(raw)); if(s) return s; }
+  }catch(e){ storageOK = false; }
+  return presets.student('USD');
+}
+let state = loadState();
+let saveTimer = null;
+function saveNow(){
+  clearTimeout(saveTimer); saveTimer = null;
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+  catch(e){ storageOK = false; $('#storageWarn').hidden = false; }
+}
+function scheduleSave(){ clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 200); }
+window.addEventListener('pagehide', () => { if(saveTimer) saveNow(); });
+window.addEventListener('storage', e => {
+  if(e.key !== STORE_KEY || !e.newValue) return;
+  try{ const s = sanitize(JSON.parse(e.newValue)); if(s){ state = s; fillForm(); renderExpenseList(); renderEntries(); update(); } }catch(err){}
+});
+if(!storageOK) $('#storageWarn').hidden = false;
+
+/* ============================================================
+   Calculation engine (integer cents everywhere money is summed)
+   ============================================================ */
+function compute(){
+  const g = state.goal, w = state.work, today = todayYMD();
+  const r = {today, errors:{}, missing:[], ready:true};
+
+  /* target */
+  const target = toCents(g.target);
+  if(String(g.target).trim() === ''){ r.missing.push('target amount'); r.ready = false; }
+  else if(target === null || target <= 0 || target > MAX_MONEY){ r.errors.target = 'Enter an amount from 0.01 to 10,000,000.'; r.ready = false; }
+  r.target = (target !== null && target > 0 && target <= MAX_MONEY) ? target : null;
+
+  /* starting saved */
+  let saved0 = 0;
+  if(String(g.saved).trim() !== ''){
+    const sv = toCents(g.saved);
+    if(sv === null || sv < 0 || sv > MAX_MONEY){ r.errors.saved = 'Enter 0 or a positive amount.'; r.ready = false; }
+    else saved0 = sv;
+  }
+  r.saved0 = saved0;
+
+  /* date */
+  r.daysLeft = null;
+  if(String(g.date).trim() === ''){ r.missing.push('target date'); r.ready = false; }
+  else if(ymdToMs(g.date) === null){ r.errors.date = 'Enter a valid date.'; r.ready = false; }
+  else {
+    r.daysLeft = diffDays(today, g.date);
+    if(r.daysLeft > MAX_DAYS){ r.errors.date = 'Pick a date within the next 10 years.'; r.ready = false; }
+  }
+
+  /* wage / tax */
+  r.wageCents = null; r.taxBp = 0;
+  if(String(w.wage).trim() === ''){ r.missing.push('hourly wage'); r.ready = false; }
+  else {
+    const wc = toCents(w.wage);
+    if(wc === null || wc <= 0 || wc > MAX_WAGE){ r.errors.wage = 'Enter a wage from 0.01 to 10,000 per hour.'; r.ready = false; }
+    else r.wageCents = wc;
+  }
+  if(String(w.tax).trim() !== ''){
+    const bp = toCents(w.tax);
+    if(bp === null || bp < 0 || bp > 9999){ r.errors.tax = 'Enter a percentage from 0 to 99.99.'; r.ready = false; }
+    else r.taxBp = bp;
+  }
+  /* shift length (optional-ish) */
+  r.shiftLen = null;
+  if(String(w.shift).trim() !== ''){
+    const hh = toCents(w.shift);
+    if(hh === null || hh <= 0 || hh > 2400) r.errors.shift = 'Enter 0.25 to 24 hours.';
+    else r.shiftLen = hh / 100;
+  }
+  /* max weekly (optional) */
+  r.max = null;
+  if(String(w.max).trim() !== ''){
+    const mh = toCents(w.max);
+    if(mh === null || mh <= 0 || mh > 16800) r.errors.max = 'Enter 1 to 168 hours, or leave blank.';
+    else r.max = mh / 100;
+  }
+
+  /* logged entries */
+  let entrySum = 0, shiftHH = 0, shiftCount = 0, cashNet = 0, shiftCredit = 0;
+  const cut = addDays(today, -28);
+  let hh28 = 0;
+  state.entries.forEach(e => {
+    entrySum += e.amountCents;
+    if(e.type === 'shift'){
+      shiftCount++; shiftHH += e.hours; shiftCredit += e.amountCents;
+      if(e.date > cut && e.date <= today) hh28 += e.hours;
+    } else cashNet += e.amountCents;
+  });
+  r.totalSaved = saved0 + entrySum;
+  r.shiftCount = shiftCount; r.shiftHours = shiftHH / 100; r.shiftCredit = shiftCredit; r.cashNet = cashNet;
+  r.hasShifts = shiftCount > 0;
+  r.recentWeekly = hh28 / 100 / 4;
+  r.remaining = r.target !== null ? Math.max(0, r.target - r.totalSaved) : null;
+
+  /* expenses: weeklyX52 keeps everything integer (weekly*52, monthly*12 both = per-year amounts) */
+  let yearly = 0;
+  state.expenses.forEach(e => { if(e.active) yearly += (e.freq === 'weekly' ? e.amount * 52 : e.amount * 12); });
+  r.yearlyExp = yearly;
+  r.weeklyExpExact = yearly / 52;
+  r.weeklyExp = Math.round(yearly / 52);
+  r.monthlyExp = Math.round(yearly / 12);
+
+  r.status = 'setup';
+  if(!r.ready) return r;
+
+  /* ready: do the planning maths */
+  const netNum = r.wageCents * (10000 - r.taxBp);         // cents·10⁴ per hour
+  r.netNum = netNum;
+  r.netPerHour = netNum / 10000;                          // cents (fractional) per hour
+  r.netPerHourRounded = Math.round(r.netPerHour);
+  const daysEff = Math.max(r.daysLeft, 1);
+  r.weeksLeft = daysEff / 7;
+  r.expOver = Math.round(yearly * daysEff / 364);         // expenses across the remaining period
+
+  if(r.remaining <= 0){
+    r.status = 'completed'; r.H = 0; r.totalHours = 0; r.need = 0;
+  } else if(r.daysLeft < 0){
+    r.status = 'past'; r.H = null;
+    r.totalHours = netNum > 0 ? r.remaining * 10000 / netNum : Infinity;
+  } else {
+    r.need = r.remaining + r.expOver;
+    r.totalHours = netNum > 0 ? r.need * 10000 / netNum : Infinity;
+    r.H = r.totalHours / r.weeksLeft;
+    const limit = r.max !== null ? r.max : 100;
+    if(!isFinite(r.H) || r.H > limit + 1e-9) r.status = 'risk';
+    else if(r.hasShifts && r.recentWeekly < 0.85 * r.H) r.status = 'behind';
+    else r.status = 'ontrack';
+  }
+  if(r.status === 'ontrack' || r.status === 'behind' || r.status === 'risk'){
+    r.perMonth = isFinite(r.H) ? r.H * 52 / 12 : null;
+    r.shiftsPerWeek = (r.shiftLen && isFinite(r.H)) ? r.H / r.shiftLen : null;
+    r.weeklySave = r.remaining / r.weeksLeft;
+    r.effPerHour = (isFinite(r.H) && r.H > 0) ? r.netPerHour - r.weeklyExpExact / r.H : null;
+  }
+  return r;
+}
+
+const STATUS = {
+  ontrack:   {cls:'ontrack',   label:'On Track',             icon:'✓'},
+  behind:    {cls:'behind',    label:'Behind Schedule',      icon:'↘'},
+  risk:      {cls:'risk',      label:'At Risk / High Hours', icon:'⚠'},
+  completed: {cls:'completed', label:'Completed',            icon:'★'},
+  past:      {cls:'past',      label:'Past Deadline',        icon:'⌛'},
+  setup:     {cls:'setup',     label:'Setup needed',         icon:'✎'}
+};
+
+/* ============================================================
+   Rendering: header, hints, alerts, KPIs, progress
+   ============================================================ */
+let lastR = null;
+
+function setBadge(el, status, big){
+  const s = STATUS[status];
+  el.className = 'badge ' + s.cls + (big ? ' big' : '');
+  el.textContent = s.icon + ' ' + s.label;
+}
+
+function renderFieldHints(r){
+  ['target','saved','date','wage','tax','shift','max'].forEach(k => {
+    const msg = r.errors[k] || '';
+    $('#h-' + k).textContent = msg;
+    const f = $('#f-' + k);
+    f.dataset.invalid = msg ? 'true' : 'false';
+    const input = f.querySelector('input');
+    if(msg) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
+  });
+}
+
+function renderHeader(r){
+  setBadge($('#hdrBadge'), r.status, false);
+  let txt = '— h / week';
+  if(r.status === 'completed') txt = 'Goal reached';
+  else if(r.H !== null && r.H !== undefined && isFinite(r.H)) txt = hrs(r.H) + ' h / week';
+  $('#hdrHours').textContent = txt;
+}
+
+let lastAlertsHTML = '';
+function alertHTML(kind, icon, title, body){
+  return '<div class="alert ' + kind + '"><div class="a-icon" aria-hidden="true">' + icon + '</div><div><strong>' + title + '</strong><p>' + body + '</p></div></div>';
+}
+function buildAlerts(r){
+  const out = [];
+  const goalName = state.goal.title.trim() ? '“' + esc(state.goal.title.trim()) + '”' : 'your goal';
+
+  if(r.status === 'setup'){
+    const bits = [];
+    if(r.missing.length) bits.push('Add your ' + r.missing.join(', ') + '.');
+    const errs = Object.keys(r.errors).filter(k => ['target','saved','date','wage','tax'].indexOf(k) >= 0);
+    if(errs.length) bits.push('Fix the highlighted field' + (errs.length > 1 ? 's' : '') + '.');
+    const fmap = {'target amount':'goalTarget', 'target date':'goalDate', 'hourly wage':'wage'};
+    const emap = {target:'goalTarget', saved:'goalSaved', date:'goalDate', wage:'wage', tax:'tax'};
+    const jump = errs.length ? emap[errs[0]] : fmap[r.missing[0]];
+    const btn = jump ? ' <button type="button" class="btn sm" data-focus="' + jump + '">Take me there →</button>' : '';
+    out.push(alertHTML('info', 'ℹ', 'Finish the setup to see your plan', (bits.join(' ') || 'Fill in the goal and wage fields.') + btn));
+  }
+  else if(r.status === 'completed'){
+    out.push(alertHTML('done', '★', 'Goal reached! 🎉', 'You have saved ' + money(r.totalSaved) + ' toward ' + goalName + ' (target ' + money(r.target) + '). Nothing more to work for here.'));
+  }
+  else if(r.status === 'past'){
+    let body = 'The target date (' + fmtDate(state.goal.date) + ') passed ' + Math.abs(r.daysLeft) + ' ' + plural(Math.abs(r.daysLeft), 'day', 'days') + ' ago and ' + money(r.remaining) + ' is still missing.';
+    if(isFinite(r.totalHours)) body += ' That is about ' + hrs(r.totalHours) + ' more work hours at your take-home rate.';
+    const ext = suggestExtendDate(r);
+    body += ext ? ' Pick a new target date, for example ' + fmtDate(ext) + ' would fit within your weekly limit.' : ' Pick a new target date to get a fresh weekly plan.';
+    out.push(alertHTML('late', '⌛', 'The deadline has passed', body));
+  }
+  else if(r.status === 'risk'){
+    const limit = r.max !== null ? r.max : 100;
+    const limitTxt = r.max !== null ? 'your comfortable limit of ' + hrs(r.max) + ' h/week' : 'a realistic 100 h/week';
+    let body;
+    if(!isFinite(r.H)) body = 'Your take-home pay is zero, so no amount of hours can reach the goal. Check the wage and tax fields.';
+    else {
+      body = 'Reaching ' + goalName + ' by ' + fmtDate(state.goal.date) + ' needs <b>' + hrs(r.H) + ' h/week</b>, which is ' + hrs(r.H - limit) + ' h above ' + limitTxt + '.';
+      const tips = [];
+      const ext = suggestExtendDate(r);
+      if(ext) tips.push('move the date to ' + fmtDate(ext));
+      const cap = limit * r.netPerHour * r.weeksLeft - r.expOver;
+      if(cap > 0){ const cut = Math.ceil(r.remaining - cap); if(cut > 0) tips.push('lower the target by ' + money(cut)); }
+      const gap = (r.H - limit) * r.netPerHour;
+      if(r.weeklyExpExact > 0 && gap <= r.weeklyExpExact) tips.push('trim about ' + money(gap) + '/week from expenses');
+      if(tips.length) body += ' To get back within range you could ' + tips.join(', or ') + '.';
+      else body += ' Even at that limit your expenses would absorb most of your pay, so the goal or the date needs to change.';
+      if(r.daysLeft === 0) body += ' The deadline is today.';
+    }
+    out.push(alertHTML('risk', '⚠', 'Workload too high', body));
+  }
+  else if(r.status === 'behind'){
+    const extra = r.H - r.recentWeekly;
+    let body = 'Over the last 4 weeks you averaged <b>' + hrs(r.recentWeekly) + ' h/week</b>, but the plan needs <b>' + hrs(r.H) + ' h/week</b>.';
+    body += ' Adding about ' + hrs(extra) + ' h/week' + (r.shiftLen ? ' (roughly ' + hrs(extra / r.shiftLen) + ' more ' + plural(extra / r.shiftLen, 'shift', 'shifts') + ' of ' + hrs(r.shiftLen) + ' h)' : '') + ' would put you back on schedule.';
+    out.push(alertHTML('warn', '↘', 'Behind schedule', body));
+  }
+  else if(r.status === 'ontrack'){
+    let body = 'Working about <b>' + hrs(r.H) + ' h/week</b> keeps you on course to reach ' + money(r.target) + ' by ' + fmtDate(state.goal.date) + '.';
+    if(r.hasShifts) body += ' Your recent pace is ' + hrs(r.recentWeekly) + ' h/week.';
+    out.push(alertHTML('ok', '✓', 'You’re on track', body));
+    if(r.max !== null && r.H > 0.85 * r.max){
+      out.push(alertHTML('warn', '⚠', 'Close to your weekly limit', 'The plan uses ' + Math.round(r.H / r.max * 100) + '% of your comfortable ' + hrs(r.max) + ' h/week. There is little room for sick days or exams.'));
+    }
+    if(r.daysLeft === 0) out.push(alertHTML('warn', '⏰', 'Due today', 'The target date is today, so the weekly figures assume the remaining work happens within one day.'));
+  }
+
+  if(r.errors.shift) out.push(alertHTML('info', 'ℹ', 'Shift length ignored', esc(r.errors.shift) + ' Shifts / week is hidden until it is fixed.'));
+  if(r.errors.max) out.push(alertHTML('info', 'ℹ', 'Weekly limit ignored', esc(r.errors.max)));
+  return out.join('');
+}
+/* earliest date at which the required h/week would drop to the limit */
+function suggestExtendDate(r){
+  if(r.max === null || !r.ready || r.remaining <= 0) return null;
+  const cap = r.max * r.netPerHour - r.weeklyExpExact;      // cents of savings per week at the limit
+  if(!(cap > 0)) return null;
+  const D = Math.ceil(r.remaining * 7 / cap);
+  if(D > MAX_DAYS * 3) return null;
+  return addDays(r.today, Math.max(D, 1));
+}
+function renderAlerts(r){
+  const html = buildAlerts(r);
+  if(html !== lastAlertsHTML){ $('#alerts').innerHTML = html; lastAlertsHTML = html; }
+}
+
+function renderKPIs(r){
+  const dash = '—';
+  const ready = r.status !== 'setup';
+
+  /* Remaining */
+  if(r.remaining !== null){
+    $('#kRemaining').textContent = money(r.remaining);
+    $('#kRemainingSub').textContent = r.remaining === 0 ? 'Target fully funded' : money(r.totalSaved) + ' of ' + money(r.target) + ' saved';
+  } else { $('#kRemaining').textContent = dash; $('#kRemainingSub').textContent = 'Enter a target amount'; }
+
+  /* Net per hour */
+  if(ready){
+    const taxTxt = hrsFmt.format(r.taxBp / 100) + '%';
+    if(r.effPerHour !== null && r.effPerHour !== undefined && r.status !== 'completed' && r.status !== 'past'){
+      $('#kNet').textContent = money(r.effPerHour);
+      const expPH = r.H > 0 ? r.weeklyExpExact / r.H : 0;
+      $('#kNetSub').textContent = 'Take-home ' + money(r.netPerHourRounded) + '/h after ' + taxTxt + ' tax; expenses use ' + money(expPH) + '/h at this pace.';
+    } else {
+      $('#kNet').textContent = money(r.netPerHourRounded);
+      $('#kNetSub').textContent = 'Take-home per hour after ' + taxTxt + ' tax.';
+    }
+  } else { $('#kNet').textContent = dash; $('#kNetSub').textContent = 'Needs wage and goal details'; }
+
+  /* Hours / shifts */
+  if(r.status === 'completed'){
+    $('#kHours').textContent = '0 h'; $('#kHoursSub').textContent = 'Nothing left to earn'; $('#kShifts').textContent = '0';
+  } else if(r.status === 'past'){
+    $('#kHours').textContent = dash; $('#kHoursSub').textContent = 'Set a future date for a weekly plan'; $('#kShifts').textContent = dash;
+  } else if(ready && r.H !== null && isFinite(r.H)){
+    $('#kHours').textContent = hrs(r.H) + ' h';
+    $('#kHoursSub').textContent = '≈ ' + hrs(r.perMonth) + ' h/month · save ' + money(r.weeklySave) + '/week';
+    if(r.shiftsPerWeek !== null){
+      $('#kShifts').textContent = hrs(r.shiftsPerWeek) + ' × ' + hrs(r.shiftLen) + ' h' ;
+    } else $('#kShifts').textContent = dash;
+  } else if(ready){
+    $('#kHours').textContent = '∞'; $('#kHoursSub').textContent = 'Take-home pay is zero'; $('#kShifts').textContent = dash;
+  } else { $('#kHours').textContent = dash; $('#kHoursSub').textContent = 'Complete the setup'; $('#kShifts').textContent = dash; }
+
+  /* Status */
+  setBadge($('#kBadge'), r.status, true);
+  const sub = {
+    setup:'Add your goal and wage to get a plan.',
+    ontrack:'Your recent pace covers what the plan needs.',
+    behind:'Recent pace is below the hours the plan needs.',
+    risk:'The required weekly hours exceed ' + (r.max !== null ? 'your comfortable limit.' : 'a realistic workload.'),
+    completed:'You have saved at least the target amount.',
+    past:'The target date is behind us.'
+  }[r.status];
+  $('#kStatusSub').textContent = sub;
+}
+
+function renderProgress(r){
+  const target = r.target;
+  let pct = 0;
+  if(target){ pct = Math.max(0, Math.min(100, r.totalSaved / target * 100)); }
+  const pctTxt = (pct >= 100 ? '100' : pct.toFixed(pct < 10 ? 1 : 0)) + '%';
+  $('#pPct').textContent = pctTxt;
+  $('#pFill').style.width = pct + '%';
+  const bar = $('#pBar');
+  bar.setAttribute('aria-valuenow', String(Math.round(pct)));
+  bar.setAttribute('aria-valuetext', pctTxt + ' of the goal saved');
+  $('#pText').textContent = target
+    ? money(r.totalSaved) + ' saved of ' + money(target) + (r.remaining > 0 ? ' · ' + money(r.remaining) + ' to go' : ' · goal reached')
+    : 'Enter a target amount to track progress.';
+  $('#sSaved').textContent = money(r.totalSaved);
+
+  if(r.daysLeft !== null && r.errors.date === undefined){
+    if(r.daysLeft < 0) $('#sDays').textContent = Math.abs(r.daysLeft) + ' d overdue';
+    else if(r.daysLeft === 0) $('#sDays').textContent = 'Due today';
+    else $('#sDays').textContent = r.daysLeft + ' d (' + hrs(r.daysLeft / 7) + ' wk)';
+  } else $('#sDays').textContent = '—';
+
+  if(r.status === 'completed') { $('#sTotalHrs').textContent = '0 h'; $('#sMonthHrs').textContent = '0 h'; }
+  else if(r.totalHours !== undefined && isFinite(r.totalHours) && r.status !== 'setup'){
+    $('#sTotalHrs').textContent = hrs(r.totalHours) + ' h';
+    $('#sMonthHrs').textContent = (r.perMonth !== undefined && r.perMonth !== null) ? hrs(r.perMonth) + ' h' : '—';
+  } else { $('#sTotalHrs').textContent = '—'; $('#sMonthHrs').textContent = '—'; }
+}
+
+/* ============================================================
+   Expenses UI
+   ============================================================ */
+function expenseEquivalents(e){
+  const weekly = e.freq === 'weekly' ? e.amount : Math.round(e.amount * 12 / 52);
+  const monthly = e.freq === 'monthly' ? e.amount : Math.round(e.amount * 52 / 12);
+  return {weekly, monthly};
+}
+const TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>';
+
+function renderExpenseList(){
+  const ul = $('#expList');
+  if(!state.expenses.length){ ul.innerHTML = '<li class="empty">No expenses yet. Add rent, phone, transport… anything that eats into your pay.</li>'; return; }
+  ul.innerHTML = state.expenses.map(e => {
+    const eq = expenseEquivalents(e);
+    const per = e.freq === 'weekly' ? 'week' : 'month';
+    const norm = e.freq === 'weekly' ? '≈ ' + money(Math.round(e.amount * 52 / 12)) + '/mo' : '≈ ' + money(eq.weekly) + '/wk';
+    return '<li class="exp' + (e.active ? '' : ' off') + '" data-id="' + esc(e.id) + '">' +
+      '<label class="switch"><input type="checkbox" data-toggle="' + esc(e.id) + '"' + (e.active ? ' checked' : '') + ' aria-label="Include ' + esc(e.label) + ' in the plan"><span class="track"></span></label>' +
+      '<div class="exp-main"><strong title="' + esc(e.label) + '">' + esc(e.label) + '</strong><small>' + money(e.amount) + ' per ' + per + ' · ' + norm + '</small></div>' +
+      '<button type="button" class="icon-btn" data-delexp="' + esc(e.id) + '" aria-label="Delete expense ' + esc(e.label) + '">' + TRASH + '</button></li>';
+  }).join('');
+}
+function renderExpenseSummary(r){
+  const active = state.expenses.filter(e => e.active).length;
+  let t = active
+    ? '<b>' + money(r.weeklyExp) + '</b> per week · <b>' + money(r.monthlyExp) + '</b> per month (' + active + ' active)'
+    : 'No active expenses. All take-home pay goes to the goal.';
+  if(active && r.ready && r.daysLeft >= 0 && r.expOver !== undefined) t += '<br>Over the remaining ' + Math.max(r.daysLeft, 1) + ' days that is <b>' + money(r.expOver) + '</b>.';
+  $('#expSum').innerHTML = t;
+}
+
+$('#expForm').addEventListener('submit', ev => {
+  ev.preventDefault();
+  const label = $('#expLabel').value.trim();
+  const amt = toCents($('#expAmount').value);
+  const msg = $('#expMsg');
+  msg.className = 'msg err';
+  if(!label){ msg.textContent = 'Give the expense a name.'; $('#expLabel').focus(); return; }
+  if(amt === null || amt <= 0 || amt > MAX_EXP){ msg.textContent = 'Enter an amount from 0.01 to 1,000,000.'; $('#expAmount').focus(); return; }
+  if(state.expenses.length >= 50){ msg.textContent = 'Limit of 50 expenses reached.'; return; }
+  state.expenses.push({id:uid(), label, amount:amt, freq:$('#expFreq').value === 'weekly' ? 'weekly' : 'monthly', active:true});
+  $('#expLabel').value = ''; $('#expAmount').value = '';
+  msg.className = 'msg okk'; msg.textContent = 'Added “' + label + '”.';
+  renderExpenseList(); changed(); $('#expLabel').focus();
+});
+$('#expList').addEventListener('change', ev => {
+  const id = ev.target.getAttribute('data-toggle');
+  if(!id) return;
+  const e = state.expenses.find(x => x.id === id);
+  if(!e) return;
+  e.active = ev.target.checked;
+  ev.target.closest('.exp').classList.toggle('off', !e.active);
+  changed();
+});
+$('#expList').addEventListener('click', ev => {
+  const btn = ev.target.closest('[data-delexp]');
+  if(!btn) return;
+  const id = btn.getAttribute('data-delexp');
+  const idx = state.expenses.findIndex(x => x.id === id);
+  if(idx < 0) return;
+  const item = state.expenses[idx];
+  state.expenses.splice(idx, 1);
+  renderExpenseList(); changed();
+  $('#expMsg').textContent = '';
+  $('#expLabel').focus();
+  showToast('Deleted “' + item.label + '”.', () => {
+    state.expenses.splice(Math.min(idx, state.expenses.length), 0, item);
+    renderExpenseList(); changed();
+  });
+});
+
+/* ============================================================
+   Shift & cash logging
+   ============================================================ */
+let shiftAuto = true, hoursTouched = false;
+
+function refreshShiftAuto(r){
+  if(!hoursTouched){
+    const sl = r.shiftLen;
+    $('#shHours').value = sl ? String(sl) : '';
+  }
+  if(shiftAuto){
+    const hh = toCents($('#shHours').value);
+    if(r.wageCents && hh !== null && hh > 0 && hh <= 2400) $('#shAmount').value = centsToStr(creditCents(r.wageCents, r.taxBp, hh));
+    else $('#shAmount').value = '';
+  }
+  $('#shAuto').hidden = shiftAuto;
+}
+$('#shHours').addEventListener('input', () => { hoursTouched = true; refreshShiftAuto(lastR || compute()); });
+$('#shAmount').addEventListener('input', () => { shiftAuto = false; $('#shAuto').hidden = false; });
+$('#shAuto').addEventListener('click', () => { shiftAuto = true; refreshShiftAuto(lastR || compute()); });
+
+$('#shiftForm').addEventListener('submit', ev => {
+  ev.preventDefault();
+  const msg = $('#shMsg'); msg.className = 'msg err';
+  const date = $('#shDate').value;
+  if(ymdToMs(date) === null){ msg.textContent = 'Pick the date of the shift.'; $('#shDate').focus(); return; }
+  const hh = toCents($('#shHours').value);
+  if(hh === null || hh <= 0 || hh > 2400){ msg.textContent = 'Enter hours worked between 0.01 and 24.'; $('#shHours').focus(); return; }
+  const r = lastR || compute();
+  let amt = toCents($('#shAmount').value);
+  if(amt === null){
+    if(r.wageCents){ amt = creditCents(r.wageCents, r.taxBp, hh); }
+    else { msg.textContent = 'Enter your hourly wage first, or type the amount to credit.'; $('#shAmount').focus(); return; }
+  }
+  if(amt < 0 || amt > MAX_MONEY){ msg.textContent = 'The credited amount must be between 0 and 10,000,000.'; $('#shAmount').focus(); return; }
+  state.entries.push({id:uid(), type:'shift', date, hours:hh, notes:$('#shNotes').value.trim().slice(0,140), amountCents:amt});
+  $('#shNotes').value = '';
+  shiftAuto = true; hoursTouched = false;
+  msg.className = 'msg okk';
+  msg.textContent = 'Logged ' + hrs(hh / 100) + ' h on ' + fmtDateShort(date) + ' (+' + money(amt) + ' toward the goal).';
+  renderEntries(); changed();
+});
+
+function addCash(sign){
+  const msg = $('#cashMsg'); msg.className = 'msg err';
+  const date = $('#cashDate').value;
+  if(ymdToMs(date) === null){ msg.textContent = 'Pick a date.'; $('#cashDate').focus(); return; }
+  const a = toCents($('#cashAmt').value);
+  if(a === null || a <= 0 || a > MAX_MONEY){ msg.textContent = 'Enter an amount greater than 0.'; $('#cashAmt').focus(); return; }
+  const r = lastR || compute();
+  if(sign < 0 && a > r.totalSaved){ msg.textContent = 'You can’t subtract more than the ' + money(r.totalSaved) + ' saved so far.'; return; }
+  state.entries.push({id:uid(), type:'cash', date, hours:0, notes:$('#cashNote').value.trim().slice(0,100), amountCents:sign * a});
+  $('#cashAmt').value = ''; $('#cashNote').value = '';
+  msg.className = 'msg okk';
+  msg.textContent = (sign > 0 ? 'Added ' : 'Subtracted ') + money(a) + (sign > 0 ? ' to' : ' from') + ' your savings.';
+  renderEntries(); changed();
+}
+$('#cashForm').addEventListener('submit', ev => { ev.preventDefault(); addCash(1); });
+$('#cashSub').addEventListener('click', () => addCash(-1));
+
+function showTab(which){
+  const shift = which === 'shift';
+  $('#tabShift').setAttribute('aria-pressed', String(shift));
+  $('#tabCash').setAttribute('aria-pressed', String(!shift));
+  $('#shiftForm').hidden = !shift;
+  $('#cashForm').hidden = shift;
+}
+$('#tabShift').addEventListener('click', () => showTab('shift'));
+$('#tabCash').addEventListener('click', () => showTab('cash'));
+
+/* ---- history list ---- */
+function renderEntries(){
+  const ul = $('#entryList');
+  if(!state.entries.length){
+    ul.innerHTML = '<li class="empty">No shifts or cash logged yet. Log your first shift on the left to see the plan react.</li>';
+    return;
+  }
+  const sorted = state.entries.map((e, i) => ({e, i})).sort((a, b) => a.e.date < b.e.date ? 1 : a.e.date > b.e.date ? -1 : b.i - a.i).map(x => x.e);
+  ul.innerHTML = sorted.map(e => {
+    const isShift = e.type === 'shift';
+    const neg = e.amountCents < 0;
+    const tag = isShift ? '<span class="tag shift">Shift</span>' : '<span class="tag ' + (neg ? 'cashout' : 'cash') + '">' + (neg ? 'Withdrawal' : 'Cash in') + '</span>';
+    const amt = (neg ? '−' : '+') + money(Math.abs(e.amountCents));
+    return '<li class="entry"><div class="e-main"><div class="e-line">' + tag + '<strong>' + esc(fmtDateLong(e.date)) + '</strong>' +
+      (isShift ? '<span>' + hrs(e.hours / 100) + ' h</span>' : '') + '</div>' +
+      (e.notes ? '<div class="e-notes">' + esc(e.notes) + '</div>' : '') + '</div>' +
+      '<div class="e-amt ' + (neg ? 'neg' : 'pos') + '">' + amt + '</div>' +
+      '<button type="button" class="icon-btn" data-delentry="' + esc(e.id) + '" aria-label="Delete ' + (isShift ? 'shift' : 'cash entry') + ' from ' + esc(fmtDateLong(e.date)) + '">' + TRASH + '</button></li>';
+  }).join('');
+}
+function renderEntrySummary(r){
+  const parts = [];
+  parts.push('<span><b>' + r.shiftCount + '</b> ' + plural(r.shiftCount, 'shift', 'shifts') + '</span>');
+  parts.push('<span><b>' + hrs(r.shiftHours) + ' h</b> worked</span>');
+  parts.push('<span><b>' + money(r.shiftCredit) + '</b> from shifts</span>');
+  if(r.cashNet !== 0) parts.push('<span><b>' + (r.cashNet < 0 ? '−' : '+') + money(Math.abs(r.cashNet)) + '</b> cash adjustments</span>');
+  $('#histSum').innerHTML = parts.join('');
+}
+$('#entryList').addEventListener('click', ev => {
+  const btn = ev.target.closest('[data-delentry]');
+  if(!btn) return;
+  const idx = state.entries.findIndex(e => e.id === btn.getAttribute('data-delentry'));
+  if(idx < 0) return;
+  const item = state.entries[idx];
+  state.entries.splice(idx, 1);
+  renderEntries(); changed();
+  $('#histH').focus();
+  showToast('Entry deleted. Totals recalculated.', () => {
+    state.entries.splice(Math.min(idx, state.entries.length), 0, item);
+    renderEntries(); changed();
+  });
+});
+
+/* ============================================================
+   Charts (Chart.js)
+   ============================================================ */
+let trajChart = null, hoursChart = null, chartsReady = false;
+const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+function hexToRgba(hex, a){
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex).trim());
+  if(!m) return hex;
+  const n = parseInt(m[1], 16);
+  return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+}
+function areaGradient(ctx, area, color){
+  const g = ctx.createLinearGradient(0, area.top, 0, area.bottom);
+  g.addColorStop(0, hexToRgba(color, 0.40));
+  g.addColorStop(0.55, hexToRgba(color, 0.13));
+  g.addColorStop(1, hexToRgba(color, 0));
+  return g;
+}
+function legendLabels(chart){
+  const base = Chart.defaults.plugins.legend.labels.generateLabels(chart);
+  base.forEach(l => {
+    const d = chart.data.datasets[l.datasetIndex];
+    const col = (typeof d.borderColor === 'string') ? d.borderColor : (Array.isArray(d.backgroundColor) ? d.backgroundColor[0] : d.backgroundColor);
+    if(typeof col === 'string' && col){ l.fillStyle = col; l.strokeStyle = col; }
+  });
+  return base;
+}
+function tipColor(ctx){
+  const d = ctx.dataset;
+  const col = (typeof d.borderColor === 'string') ? d.borderColor : (Array.isArray(d.backgroundColor) ? d.backgroundColor[ctx.dataIndex] : d.backgroundColor);
+  return {borderColor:col, backgroundColor:col, borderWidth:0, borderRadius:3};
+}
+function styleTooltip(tt, p){
+  tt.backgroundColor = p.card; tt.titleColor = p.text; tt.bodyColor = p.text;
+  tt.borderColor = p.line; tt.borderWidth = 1;
+  tt.padding = 12; tt.cornerRadius = 12; tt.boxPadding = 5; tt.caretSize = 6;
+  tt.usePointStyle = true; tt.displayColors = true;
+  tt.titleFont = {family:'"Plus Jakarta Sans", "Inter", system-ui, sans-serif', weight:'700', size:13};
+  tt.bodyFont = {size:12.5, weight:'500'};
+}
+
+function initCharts(){
+  if(typeof Chart === 'undefined'){
+    $('#trajCard').classList.add('no-chart'); $('#hoursCard').classList.add('no-chart');
+    return;
+  }
+  chartsReady = true;
+  Chart.defaults.font.family = '"Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+  Chart.defaults.font.size = 12;
+  const legendFilter = (item, data) => data.datasets[item.datasetIndex].data.length > 0;
+  const legend = () => ({
+    position:'bottom',
+    labels:{usePointStyle:true, boxWidth:22, boxHeight:8, padding:18, font:{size:12, weight:'600'}, filter:legendFilter, generateLabels:legendLabels}
+  });
+  trajChart = new Chart($('#trajCanvas'), {
+    type:'line',
+    data:{datasets:[
+      {label:'Actual saved', data:[], borderWidth:3, pointRadius:4, pointHoverRadius:6, pointBorderWidth:2, pointStyle:'circle', fill:'origin', cubicInterpolationMode:'monotone', tension:0, order:1},
+      {label:'Required path', data:[], borderWidth:2.5, pointRadius:0, pointStyle:'line', tension:0, order:2},
+      {label:'At recent pace', data:[], borderWidth:2, borderDash:[8,5], pointRadius:0, pointStyle:'line', tension:0, order:3},
+      {label:'At weekly limit', data:[], borderWidth:2, borderDash:[3,4], pointRadius:0, pointStyle:'line', tension:0, order:4},
+      {label:'Goal', data:[], borderWidth:1.5, borderDash:[3,3], pointRadius:0, pointStyle:'line', tension:0, order:5}
+    ]},
+    options:{
+      responsive:true, maintainAspectRatio:false, parsing:false, normalized:true,
+      interaction:{mode:'nearest', intersect:false, axis:'x'},
+      scales:{
+        x:{type:'linear', border:{color:'transparent'}, ticks:{maxTicksLimit:7, padding:8, callback:v => lastR ? fmtDateShort(addDays(lastR.today, Math.round(v))) : v}, grid:{drawTicks:false}},
+        y:{beginAtZero:true, border:{display:false}, ticks:{padding:8, callback:v => moneyShort(v)}, grid:{drawTicks:false}}
+      },
+      plugins:{
+        legend:legend(),
+        tooltip:{callbacks:{
+          title:items => lastR && items.length ? fmtDate(addDays(lastR.today, Math.round(items[0].parsed.x))) : '',
+          label:ctx => ' ' + ctx.dataset.label + ': ' + moneyMajor(ctx.parsed.y),
+          labelColor:tipColor
+        }}
+      }
+    }
+  });
+  hoursChart = new Chart($('#hoursCanvas'), {
+    type:'bar',
+    data:{labels:[], datasets:[
+      {label:'Hours logged', data:[], borderRadius:8, borderSkipped:'bottom', maxBarThickness:48, pointStyle:'rectRounded', order:2},
+      {type:'line', label:'Required / week', data:[], borderWidth:2.5, borderDash:[8,5], pointRadius:0, pointStyle:'line', tension:0, order:1},
+      {type:'line', label:'Comfortable limit', data:[], borderWidth:2, borderDash:[3,4], pointRadius:0, pointStyle:'line', tension:0, order:1}
+    ]},
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      scales:{
+        x:{grid:{display:false}, border:{color:'transparent'}, ticks:{padding:8}},
+        y:{beginAtZero:true, border:{display:false}, title:{display:true, text:'Hours', font:{weight:'600'}}, ticks:{padding:8}, grid:{drawTicks:false}}
+      },
+      plugins:{
+        legend:legend(),
+        tooltip:{callbacks:{
+          title:items => items.length ? (items[0].label === 'This week' ? 'This week' : 'Week of ' + items[0].label) : '',
+          label:ctx => ' ' + ctx.dataset.label + ': ' + hrs(ctx.parsed.y) + ' h',
+          labelColor:tipColor
+        }}
+      }
+    }
+  });
+}
+
+function weekBuckets(today){
+  const ms = ymdToMs(today);
+  const dow = (new Date(ms).getUTCDay() + 6) % 7;      // Monday = 0
+  const monday = ms - dow * DAY;
+  const out = [];
+  for(let i = 7; i >= 0; i--) out.push(monday - i * 7 * DAY);
+  return out;
+}
+
+function renderCharts(r){
+  if(!chartsReady) return;
+  const text = cssVar('--text'), muted = cssVar('--muted'), line = cssVar('--line'), card = cssVar('--card');
+  const c1 = cssVar('--c1'), c2 = cssVar('--c2'), c3 = cssVar('--c3'), c4 = cssVar('--c4');
+  const pal = {text, muted, line, card};
+  const pt = (day, cents) => ({x:day, y:cents / 100});
+
+  /* ---- trajectory ---- */
+  const sorted = state.entries.slice().sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+  const actual = [];
+  let run = r.saved0, xMin = 0;
+  if(sorted.length){
+    const firstDay = diffDays(r.today, sorted[0].date);
+    actual.push(pt(firstDay - 1, run)); xMin = Math.min(0, firstDay - 1);
+    let i = 0;
+    while(i < sorted.length){
+      const d = sorted[i].date;
+      while(i < sorted.length && sorted[i].date === d){ run += sorted[i].amountCents; i++; }
+      actual.push(pt(diffDays(r.today, d), run));
+    }
+    const lastDay = actual[actual.length - 1].x;
+    if(lastDay < 0) actual.push(pt(0, run));
+  } else actual.push(pt(0, run));
+
+  const ready = r.ready;
+  let xMax = 1;
+  if(ready && r.daysLeft > 0) xMax = r.daysLeft;
+  actual.forEach(p => { if(p.x > xMax) xMax = p.x; });
+  if(xMax - xMin < 7) xMax = xMin + 7;
+
+  const required = [], pace = [], limit = [], goal = [];
+  if(ready && r.target){
+    goal.push(pt(xMin, r.target), pt(xMax, r.target));
+    if(r.daysLeft > 0 && r.remaining > 0){
+      required.push(pt(0, r.totalSaved), pt(r.daysLeft, r.target));
+      if(r.hasShifts){
+        const slope = r.recentWeekly * r.netPerHour - r.weeklyExpExact;
+        pace.push(pt(0, r.totalSaved), pt(r.daysLeft, Math.round(r.totalSaved + slope * r.daysLeft / 7)));
+      }
+      if(r.max !== null){
+        const slope = r.max * r.netPerHour - r.weeklyExpExact;
+        limit.push(pt(0, r.totalSaved), pt(r.daysLeft, Math.round(r.totalSaved + slope * r.daysLeft / 7)));
+      }
+    }
+  } else if(r.target){
+    goal.push(pt(xMin, r.target), pt(xMax, r.target));
+  }
+  const ds = trajChart.data.datasets;
+  ds[0].data = actual; ds[1].data = required; ds[2].data = pace; ds[3].data = limit; ds[4].data = goal;
+  [[1,c2],[2,c3],[3,c4],[4,muted]].forEach(([i, col]) => { ds[i].borderColor = col; ds[i].backgroundColor = col; });
+  /* Actual saved: vertical gradient fill fading to transparent under the line */
+  ds[0].borderColor = c1;
+  ds[0].backgroundColor = ctx => {
+    const area = ctx.chart.chartArea;
+    return area ? areaGradient(ctx.chart.ctx, area, c1) : hexToRgba(c1, 0.15);
+  };
+  ds[0].pointBackgroundColor = card; ds[0].pointBorderColor = c1;
+  ds[0].pointHoverBackgroundColor = c1; ds[0].pointHoverBorderColor = card;
+  const to = trajChart.options;
+  to.scales.x.min = xMin; to.scales.x.max = xMax;
+  to.scales.x.ticks.color = muted; to.scales.y.ticks.color = muted;
+  to.scales.x.grid.color = line; to.scales.y.grid.color = line;
+  to.plugins.legend.labels.color = text;
+  styleTooltip(to.plugins.tooltip, pal);
+  trajChart.update('none');
+
+  /* ---- weekly hours ---- */
+  const weeks = weekBuckets(r.today);
+  const hours = weeks.map(() => 0);
+  state.entries.forEach(e => {
+    if(e.type !== 'shift') return;
+    const ms = ymdToMs(e.date);
+    for(let i = 0; i < weeks.length; i++){
+      if(ms >= weeks[i] && ms < weeks[i] + 7 * DAY){ hours[i] += e.hours; break; }
+    }
+  });
+  const hd = hoursChart.data;
+  hd.labels = weeks.map((w, i) => i === weeks.length - 1 ? 'This week' : fmtDateShort(msToYMD(w)));
+  hd.datasets[0].data = hours.map(h => h / 100);
+  const barCols = hours.map((h, i) => i === weeks.length - 1 ? c2 : c1);
+  hd.datasets[0].backgroundColor = barCols;
+  hd.datasets[0].hoverBackgroundColor = barCols;
+  const showReq = ready && r.status !== 'completed' && r.status !== 'past' && r.H !== null && isFinite(r.H);
+  hd.datasets[1].data = showReq ? weeks.map(() => Math.round(r.H * 100) / 100) : [];
+  hd.datasets[2].data = (r.max !== null) ? weeks.map(() => r.max) : [];
+  hd.datasets[1].borderColor = c3; hd.datasets[1].backgroundColor = c3;
+  hd.datasets[2].borderColor = c4; hd.datasets[2].backgroundColor = c4;
+  const ho = hoursChart.options;
+  ho.scales.x.ticks.color = muted; ho.scales.y.ticks.color = muted;
+  ho.scales.y.grid.color = line; ho.scales.y.title.color = muted;
+  ho.plugins.legend.labels.color = text;
+  styleTooltip(ho.plugins.tooltip, pal);
+  hoursChart.update('none');
+}
+
+/* ============================================================
+   Main update loop & form wiring
+   ============================================================ */
+function update(){
+  const r = compute();
+  lastR = r;
+  renderFieldHints(r);
+  renderHeader(r);
+  renderAlerts(r);
+  renderKPIs(r);
+  renderProgress(r);
+  renderExpenseSummary(r);
+  renderEntrySummary(r);
+  refreshShiftAuto(r);
+  renderCharts(r);
+}
+function changed(){ update(); scheduleSave(); hideToast(); }
+
+const BINDINGS = [
+  ['goalTitle','goal','title'], ['goalTarget','goal','target'], ['goalSaved','goal','saved'], ['goalDate','goal','date'],
+  ['wage','work','wage'], ['tax','work','tax'], ['shiftLen','work','shift'], ['maxWeekly','work','max']
+];
+BINDINGS.forEach(([id, sec, key]) => {
+  $('#' + id).addEventListener('input', ev => { state[sec][key] = ev.target.value; changed(); });
+});
+
+function applyCurrencySymbols(){
+  const sym = currencySymbol(state.currency);
+  $$('.cur-sym').forEach(el => { el.textContent = sym; });
+}
+$('#currency').addEventListener('change', ev => {
+  state.currency = CURRENCIES.indexOf(ev.target.value) >= 0 ? ev.target.value : 'USD';
+  applyCurrencySymbols(); renderExpenseList(); renderEntries(); changed();
+});
+
+function fillForm(){
+  BINDINGS.forEach(([id, sec, key]) => { $('#' + id).value = state[sec][key]; });
+  $('#currency').value = state.currency;
+  applyCurrencySymbols();
+  shiftAuto = true; hoursTouched = false;
+}
+
+/* presets & reset */
+$$('[data-preset]').forEach(btn => btn.addEventListener('click', () => {
+  const fn = presets[btn.getAttribute('data-preset')];
+  if(!fn) return;
+  const snap = JSON.stringify(state);
+  state = fn(state.currency);
+  fillForm(); renderExpenseList(); renderEntries(); changed();
+  disarmReset();
+  $('#shMsg').textContent = ''; $('#expMsg').textContent = ''; $('#cashMsg').textContent = '';
+  if(window.matchMedia('(max-width:980px)').matches){ setView('dash'); window.scrollTo(0, 0); }
+  showToast('Loaded “' + btn.textContent.trim() + '”.', () => restoreSnapshot(snap));
+}));
+let resetTimer = null;
+function disarmReset(){
+  clearTimeout(resetTimer);
+  const b = $('#btnReset'); b.classList.remove('armed'); b.textContent = 'Clear / Reset';
+}
+$('#btnReset').addEventListener('click', () => {
+  const snap = JSON.stringify(state);
+  disarmReset();
+  state = blankState(state.currency);
+  fillForm(); renderExpenseList(); renderEntries(); changed();
+  $('#shMsg').textContent = ''; $('#expMsg').textContent = ''; $('#cashMsg').textContent = '';
+  setView('setup');
+  $('#foldSetup').open = true;
+  $('#goalTitle').focus();
+  showToast('Everything cleared.', () => restoreSnapshot(snap));
+});
+
+/* re-theme charts if the OS colour scheme flips */
+/* theme toggle (light / dark): persisted separately from planner data; defaults to the OS preference */
+const THEME_KEY = 'shiftgoal.theme';
+function currentTheme(){ return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; }
+function syncThemeButton(){
+  const dark = currentTheme() === 'dark';
+  $('#themeToggle').setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+  $('#themeLabel').textContent = dark ? 'Light' : 'Dark';
+  const mt = document.getElementById('metaTheme'); if(mt) mt.setAttribute('content', dark ? '#0b111b' : '#f1f4fa');
+}
+function setTheme(t, persist){
+  const root = document.documentElement;
+  root.classList.add('theme-anim');
+  root.setAttribute('data-theme', t);
+  if(persist){ try{ localStorage.setItem(THEME_KEY, t); }catch(e){} }
+  syncThemeButton();
+  if(lastR) renderCharts(lastR);
+  setTimeout(() => root.classList.remove('theme-anim'), 350);
+}
+$('#themeToggle').addEventListener('click', () => setTheme(currentTheme() === 'dark' ? 'light' : 'dark', true));
+if(window.matchMedia){
+  const mq = window.matchMedia('(prefers-color-scheme: dark)');
+  const handler = () => {
+    let stored = null;
+    try{ stored = localStorage.getItem(THEME_KEY); }catch(e){}
+    if(stored !== 'light' && stored !== 'dark') setTheme(mq.matches ? 'dark' : 'light', false);
+  };
+  if(mq.addEventListener) mq.addEventListener('change', handler); else if(mq.addListener) mq.addListener(handler);
+}
+
+/* ============================================================
+   Usability helpers: undo toast, mobile view tabs, header offset
+   ============================================================ */
+let toastTimer = null, toastUndo = null;
+function showToast(text, undo){
+  const t = $('#toast');
+  $('#toastText').textContent = text;
+  toastUndo = undo || null;
+  $('#toastUndo').hidden = !undo;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, 10000);
+  const live = $('#live');
+  live.textContent = '';
+  setTimeout(() => { live.textContent = text + (undo ? ' Undo is available.' : ''); }, 60);
+}
+function hideToast(){
+  clearTimeout(toastTimer); toastTimer = null; toastUndo = null;
+  $('#toast').classList.remove('show');
+}
+function restoreSnapshot(snap){
+  try{
+    const prev = sanitize(JSON.parse(snap));
+    if(prev){ state = prev; fillForm(); renderExpenseList(); renderEntries(); changed(); }
+  }catch(e){}
+}
+$('#toastUndo').addEventListener('click', () => { const fn = toastUndo; hideToast(); if(fn) fn(); });
+$('#toastClose').addEventListener('click', hideToast);
+document.addEventListener('keydown', ev => {
+  if(!$('#toast').classList.contains('show')) return;
+  if(ev.key === 'Escape'){ hideToast(); return; }
+  const tag = (ev.target && ev.target.tagName) || '';
+  if((ev.ctrlKey || ev.metaKey) && !ev.shiftKey && ev.key.toLowerCase() === 'z' && tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT'){
+    const fn = toastUndo;
+    if(fn){ ev.preventDefault(); hideToast(); fn(); }
+  }
+});
+
+/* phones: one column at a time */
+function setView(v){
+  $('.grid').dataset.view = v;
+  $('#vtSetup').setAttribute('aria-pressed', String(v === 'setup'));
+  $('#vtDash').setAttribute('aria-pressed', String(v === 'dash'));
+  if(chartsReady) requestAnimationFrame(() => { trajChart.resize(); hoursChart.resize(); });
+}
+$('#vtSetup').addEventListener('click', () => { setView('setup'); window.scrollTo(0, 0); });
+$('#vtDash').addEventListener('click', () => { setView('dash'); window.scrollTo(0, 0); });
+
+/* "Take me there" in the setup alert */
+$('#alerts').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-focus]');
+  if(!b) return;
+  setView('setup');
+  $('#foldSetup').open = true;
+  const el = $('#' + b.getAttribute('data-focus'));
+  if(el){ el.scrollIntoView({block:'center'}); el.focus(); }
+});
+/* "+ Log a shift" next to the history */
+$('#jumpLog').addEventListener('click', () => {
+  setView('setup');
+  $('#foldLog').open = true;
+  showTab('shift');
+  const el = $('#shHours');
+  el.scrollIntoView({block:'center'}); el.focus();
+});
+
+/* keep sticky offsets in sync with the real header height */
+function syncHdr(){ document.documentElement.style.setProperty('--hdr', $('.topbar').offsetHeight + 'px'); }
+syncHdr();
+window.addEventListener('resize', syncHdr);
+if(window.ResizeObserver) new ResizeObserver(syncHdr).observe($('.topbar'));
+
+/* ============================================================
+   App shell: install button, offline service worker, resume refresh
+   ============================================================ */
+let deferredInstall = null;
+window.addEventListener('beforeinstallprompt', ev => { ev.preventDefault(); deferredInstall = ev; $('#installBtn').hidden = false; });
+window.addEventListener('appinstalled', () => { deferredInstall = null; $('#installBtn').hidden = true; });
+$('#installBtn').addEventListener('click', async () => {
+  if(!deferredInstall) return;
+  deferredInstall.prompt();
+  try{ await deferredInstall.userChoice; }catch(e){}
+  deferredInstall = null; $('#installBtn').hidden = true;
+});
+if('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !window.Capacitor){
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+}
+try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+
+/* coming back to the app on a new day: roll the default dates forward and recompute the plan */
+let bootDay = todayYMD();
+function onResume(){
+  if(document.hidden) return;
+  const t = todayYMD();
+  if(t !== bootDay){
+    if($('#shDate').value === bootDay) $('#shDate').value = t;
+    if($('#cashDate').value === bootDay) $('#cashDate').value = t;
+    bootDay = t;
+  }
+  update();
+}
+document.addEventListener('visibilitychange', onResume);
+window.addEventListener('pageshow', onResume);
+
+/* boot */
+$('#shDate').value = todayYMD();
+$('#cashDate').value = todayYMD();
+fillForm();
+renderExpenseList();
+renderEntries();
+syncThemeButton();
+initCharts();
+update();
+if(document.fonts && document.fonts.ready){ document.fonts.ready.then(() => { if(lastR) renderCharts(lastR); }); }
+if(!localStorage.getItem || true){ try{ if(!localStorage.getItem(STORE_KEY)) saveNow(); }catch(e){} }
+
+})();
+</script>
+</body>
+</html>
