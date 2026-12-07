@@ -207,7 +207,7 @@ textarea:focus-visible{outline:2px solid transparent;border-color:var(--focus);b
   transition:border-color .15s ease,transform .15s ease,box-shadow .15s ease
 }
 .exp:hover,.entry:hover{border-color:var(--primary);border-color:color-mix(in srgb,var(--primary) 55%,var(--line));box-shadow:0 2px 10px rgba(16,24,40,.06)}
-.exp.off .exp-main{opacity:.55}
+.exp.off .exp-main strong,.exp.off .exp-main small{color:var(--muted)}
 .exp.off strong{text-decoration:line-through}
 .exp-main{flex:1;min-width:0}
 .exp-main strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
@@ -406,7 +406,8 @@ input,select,textarea,button,summary,h2{scroll-margin-top:calc(var(--hdr,72px) +
 
 /* ---------- First-run tutorial ---------- */
 .fold > summary{flex-wrap:wrap;row-gap:8px}
-.sum-right{display:flex;align-items:center;gap:12px;flex:none}
+.sub-row{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;margin-bottom:16px}
+.sub-row .sub{margin:0}
 .replay-btn{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;font-size:.78rem}
 .replay-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;color:var(--primary)}
 @media (max-width:520px){ #tourTopLabel{display:none} }
@@ -507,9 +508,9 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
     </details>
 
     <details class="card fold" id="foldSetup" open>
-      <summary><h2 id="setupH">Goal &amp; work setup</h2><span class="sum-right"><button type="button" class="btn sm replay-btn" id="replayTour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Replay Tutorial</button><span class="chev" aria-hidden="true"></span></span></summary>
+      <summary><h2 id="setupH">Goal &amp; work setup</h2><span class="chev" aria-hidden="true"></span></summary>
       <div class="fold-body">
-      <p class="sub">Everything recalculates as you type.</p>
+      <div class="sub-row"><p class="sub">Everything recalculates as you type.</p><button type="button" class="btn sm replay-btn" id="replayTour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Replay Tutorial</button></div>
 
       <div class="inset">
       <div class="group-title">Savings goal</div>
@@ -864,6 +865,8 @@ const moneyMajor = v => moneyFmt(state.currency).format(v);
 const moneyShort = v => moneyFmt(state.currency, true).format(v);
 const hrsFmt = new Intl.NumberFormat(undefined, {maximumFractionDigits:1});
 const hrs = h => hrsFmt.format(h);
+const hrsFmt2 = new Intl.NumberFormat(undefined, {maximumFractionDigits:2});
+const hrs2 = h => hrsFmt2.format(h);
 const fmtDate = ymd => new Intl.DateTimeFormat(undefined, {day:'numeric', month:'short', year:'numeric', timeZone:'UTC'}).format(new Date(ymdToMs(ymd)));
 const fmtDateShort = ymd => new Intl.DateTimeFormat(undefined, {day:'numeric', month:'short', timeZone:'UTC'}).format(new Date(ymdToMs(ymd)));
 const fmtDateLong = ymd => new Intl.DateTimeFormat(undefined, {weekday:'short', day:'numeric', month:'short', timeZone:'UTC'}).format(new Date(ymdToMs(ymd)));
@@ -1203,7 +1206,7 @@ function buildAlerts(r){
   else if(r.status === 'behind'){
     const extra = r.H - r.recentWeekly;
     let body = 'Over the last 4 weeks you averaged <b>' + hrs(r.recentWeekly) + ' h/week</b>, but the plan needs <b>' + hrs(r.H) + ' h/week</b>.';
-    body += ' Adding about ' + hrs(extra) + ' h/week' + (r.shiftLen ? ' (roughly ' + hrs(extra / r.shiftLen) + ' more ' + plural(extra / r.shiftLen, 'shift', 'shifts') + ' of ' + hrs(r.shiftLen) + ' h)' : '') + ' would put you back on schedule.';
+    body += ' Adding about ' + hrs(extra) + ' h/week' + (r.shiftLen ? ' (roughly ' + hrs(extra / r.shiftLen) + ' more ' + plural(extra / r.shiftLen, 'shift', 'shifts') + ' of ' + hrs2(r.shiftLen) + ' h)' : '') + ' would put you back on schedule.';
     out.push(alertHTML('warn', '↘', 'Behind schedule', body));
   }
   else if(r.status === 'ontrack'){
@@ -1266,7 +1269,7 @@ function renderKPIs(r){
     $('#kHours').textContent = hrs(r.H) + ' h';
     $('#kHoursSub').textContent = '≈ ' + hrs(r.perMonth) + ' h/month · save ' + money(r.weeklySave) + '/week';
     if(r.shiftsPerWeek !== null){
-      $('#kShifts').textContent = hrs(r.shiftsPerWeek) + ' × ' + hrs(r.shiftLen) + ' h' ;
+      $('#kShifts').textContent = hrs(r.shiftsPerWeek) + ' × ' + hrs2(r.shiftLen) + ' h' ;
     } else $('#kShifts').textContent = dash;
   } else if(ready){
     $('#kHours').textContent = '∞'; $('#kHoursSub').textContent = 'Take-home pay is zero'; $('#kShifts').textContent = dash;
@@ -1411,6 +1414,7 @@ $('#shiftForm').addEventListener('submit', ev => {
   const msg = $('#shMsg'); msg.className = 'msg err';
   const date = $('#shDate').value;
   if(ymdToMs(date) === null){ msg.textContent = 'Pick the date of the shift.'; $('#shDate').focus(); return; }
+  if(date > todayYMD()){ msg.textContent = 'That date is in the future. Log a shift once you have worked it.'; $('#shDate').focus(); return; }
   const hh = toCents($('#shHours').value);
   if(hh === null || hh <= 0 || hh > 2400){ msg.textContent = 'Enter hours worked between 0.01 and 24.'; $('#shHours').focus(); return; }
   const r = lastR || compute();
@@ -1424,7 +1428,7 @@ $('#shiftForm').addEventListener('submit', ev => {
   $('#shNotes').value = '';
   shiftAuto = true; hoursTouched = false;
   msg.className = 'msg okk';
-  msg.textContent = 'Logged ' + hrs(hh / 100) + ' h on ' + fmtDateShort(date) + ' (+' + money(amt) + ' toward the goal).';
+  msg.textContent = 'Logged ' + hrs2(hh / 100) + ' h on ' + fmtDateShort(date) + ' (+' + money(amt) + ' toward the goal).';
   renderEntries(); changed();
 });
 
@@ -1432,6 +1436,7 @@ function addCash(sign){
   const msg = $('#cashMsg'); msg.className = 'msg err';
   const date = $('#cashDate').value;
   if(ymdToMs(date) === null){ msg.textContent = 'Pick a date.'; $('#cashDate').focus(); return; }
+  if(date > todayYMD()){ msg.textContent = 'Pick today or an earlier date.'; $('#cashDate').focus(); return; }
   const a = toCents($('#cashAmt').value);
   if(a === null || a <= 0 || a > MAX_MONEY){ msg.textContent = 'Enter an amount greater than 0.'; $('#cashAmt').focus(); return; }
   const r = lastR || compute();
@@ -1469,7 +1474,7 @@ function renderEntries(){
     const tag = isShift ? '<span class="tag shift">Shift</span>' : '<span class="tag ' + (neg ? 'cashout' : 'cash') + '">' + (neg ? 'Withdrawal' : 'Cash in') + '</span>';
     const amt = (neg ? '−' : '+') + money(Math.abs(e.amountCents));
     return '<li class="entry"><div class="e-main"><div class="e-line">' + tag + '<strong>' + esc(fmtDateLong(e.date)) + '</strong>' +
-      (isShift ? '<span>' + hrs(e.hours / 100) + ' h</span>' : '') + '</div>' +
+      (isShift ? '<span>' + hrs2(e.hours / 100) + ' h</span>' : '') + '</div>' +
       (e.notes ? '<div class="e-notes">' + esc(e.notes) + '</div>' : '') + '</div>' +
       '<div class="e-amt ' + (neg ? 'neg' : 'pos') + '">' + amt + '</div>' +
       '<button type="button" class="icon-btn" data-delentry="' + esc(e.id) + '" aria-label="Delete ' + (isShift ? 'shift' : 'cash entry') + ' from ' + esc(fmtDateLong(e.date)) + '">' + TRASH + '</button></li>';
@@ -1478,7 +1483,7 @@ function renderEntries(){
 function renderEntrySummary(r){
   const parts = [];
   parts.push('<span><b>' + r.shiftCount + '</b> ' + plural(r.shiftCount, 'shift', 'shifts') + '</span>');
-  parts.push('<span><b>' + hrs(r.shiftHours) + ' h</b> worked</span>');
+  parts.push('<span><b>' + hrs2(r.shiftHours) + ' h</b> worked</span>');
   parts.push('<span><b>' + money(r.shiftCredit) + '</b> from shifts</span>');
   if(r.cashNet !== 0) parts.push('<span><b>' + (r.cashNet < 0 ? '−' : '+') + money(Math.abs(r.cashNet)) + '</b> cash adjustments</span>');
   $('#histSum').innerHTML = parts.join('');
